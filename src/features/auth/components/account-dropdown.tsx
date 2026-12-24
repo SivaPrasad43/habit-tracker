@@ -1,8 +1,9 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, SunMoon } from "lucide-react";
 import { useTransition } from "react";
 
+import { useThemeToggle } from "@/components/shared/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +30,7 @@ export function AccountDropdown({
   avatarUrl,
 }: AccountDropdownProps) {
   const [isPending, startTransition] = useTransition();
+  const toggleTheme = useThemeToggle();
 
   return (
     <DropdownMenu>
@@ -60,6 +62,13 @@ export function AccountDropdown({
           {email && <span className="truncate font-normal">{email}</span>}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem
+          className="min-h-11 gap-2 px-2 sm:hidden"
+          onSelect={toggleTheme}
+        >
+          <SunMoon aria-hidden="true" />
+          Switch theme
+        </DropdownMenuItem>
         <DropdownMenuItem
           className="min-h-11 gap-2 px-2"
           onSelect={() => startTransition(() => signOut())}

@@ -3,6 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
+import { type Day, dayIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 /** The signed-in user, or a redirect to the login page. */
@@ -41,4 +42,15 @@ export const getProfile = cache(async (): Promise<Profile> => {
     avatarUrl: data.avatar_url,
     timezone: data.timezone,
   };
+});
+
+export type UserClock = { now: Date; timezone: string; today: Day };
+
+/** One moment per request, so every part of a page agrees on what today is. */
+export const getUserClock = cache(async (): Promise<UserClock> => {
+  const profile = await getProfile();
+  const now = new Date();
+  // The database falls back to UTC in the same way.
+  const timezone = profile.timezone ?? "UTC";
+  return { now, timezone, today: dayIn(now, timezone) };
 });

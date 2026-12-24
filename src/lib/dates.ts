@@ -1,0 +1,65 @@
+/**
+ * Calendar days are plain `YYYY-MM-DD` strings in the user's own timezone, the
+ * same way the database stores them. They compare and sort as text.
+ */
+export type Day = string;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const toUtc = (day: Day) => new Date(`${day}T00:00:00Z`);
+
+/** The calendar day at a moment, as seen in a timezone. */
+export function dayIn(at: Date, timezone: string): Day {
+  // The Canadian format happens to be YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(at);
+}
+
+export function addDays(day: Day, count: number): Day {
+  return new Date(toUtc(day).getTime() + count * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** 0 is Sunday, matching the database. */
+export function weekdayOf(day: Day): number {
+  return toUtc(day).getUTCDay();
+}
+
+export function formatDay(day: Day, options: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat("en-US", {
+    ...options,
+    timeZone: "UTC",
+  }).format(toUtc(day));
+}
+
+function clockParts(at: Date, timezone: string) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(at);
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return { hour: read("hour"), minute: read("minute") };
+}
+
+/** 0 to 23. */
+export function hourIn(at: Date, timezone: string): number {
+  return clockParts(at, timezone).hour;
+}
+
+/**
+ * For example `07:05 PM`. Put together by hand because Node and browsers
+ * disagree on the space before AM and PM, which would break hydration.
+ */
+export function formatTime(at: Date, timezone: string): string {
+  const { hour, minute } = clockParts(at, timezone);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(hour % 12 || 12)}:${pad(minute)} ${hour < 12 ? "AM" : "PM"}`;
+}

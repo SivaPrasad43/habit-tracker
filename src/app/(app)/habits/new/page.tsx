@@ -1,18 +1,31 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import {
+  HabitFormSkeleton,
+  NewHabitForm,
+} from "@/features/habits/components/habit-forms";
 
 export const metadata: Metadata = { title: "New Habit" };
 
-export default function NewHabitPage() {
+export default function NewHabitPage({
+  searchParams,
+}: PageProps<"/habits/new">) {
   return (
     <>
-      <PageHeader eyebrow="Expand your rhythm" title="Add a habit" />
-      <EmptyState
-        title="The habit form is on its way"
-        description="You will set a daily target and a smaller Easier version here."
+      <PageHeader
+        eyebrow="Expand your rhythm"
+        title="Add a habit that fits busy days"
+        description="Pair a clear daily target with a smaller Easier version, so low-energy days keep your momentum moving."
       />
+      <Suspense fallback={<HabitFormSkeleton />}>
+        {searchParams.then(({ window }) => (
+          <NewHabitForm
+            dayWindow={window === "evening" ? "evening" : "morning"}
+          />
+        ))}
+      </Suspense>
     </>
   );
 }
