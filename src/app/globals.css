@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Cadence design tokens. Values come from the Stitch design system.
+ * Components use the semantic names below, never raw hex values.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #18181b;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f6;
+  --secondary-foreground: #18181b;
+  --muted: #f8f8fa;
+  --muted-foreground: #52525b;
+  --accent: #eaeaef;
+  --accent-foreground: #18181b;
+  --destructive: #9c4a42;
+  --border: #e4e4ea;
+  --input: #e4e4ea;
+  --ring: #5b3df5;
+  --radius: 16px;
+
+  /* Brand accents */
+  --action: #5b3df5;
+  --action-foreground: #ffffff;
+  --lime: #d4ff33;
+  --lime-foreground: #18181b;
+  --moss: #3d6b52;
+  --moss-foreground: #ffffff;
+  --easier: #d4efe0;
+  --easier-foreground: #143322;
+
+  /* Habit categories */
+  --health: #e3f3ea;
+  --health-foreground: #143322;
+  --mind: #fceae8;
+  --mind-foreground: #4a1d1a;
+  --focus: #e8eefc;
+  --focus-foreground: #1b2845;
+  --body: #f3ecfa;
+  --body-foreground: #33204a;
+}
+
+.dark {
+  --background: #14140e;
+  --foreground: #e6e2d9;
+  --card: #1c1c16;
+  --card-foreground: #e6e2d9;
+  --popover: #20201a;
+  --popover-foreground: #e6e2d9;
+  --primary: #cac6c1;
+  --primary-foreground: #1c1b18;
+  --secondary: #20201a;
+  --secondary-foreground: #e6e2d9;
+  --muted: #1c1c16;
+  --muted-foreground: #cac6bd;
+  --accent: #2b2a24;
+  --accent-foreground: #e6e2d9;
+  --destructive: #ffb5a1;
+  --border: #494740;
+  --input: #494740;
+  --ring: #a795ff;
+
+  --moss: #accfb5;
+  --moss-foreground: #183624;
+  --easier: #31503b;
+  --easier-foreground: #d5fade;
+
+  --health: #31503b;
+  --health-foreground: #d5fade;
+  --mind: #753220;
+  --mind-foreground: #ffede9;
+  /* Stitch defines no dark values for these two; matched by eye. */
+  --focus: #2a3a5e;
+  --focus-foreground: #dfe8ff;
+  --body: #46325f;
+  --body-foreground: #f1e6ff;
+}
+
+@theme inline {
+  --font-sans: var(--font-geologica), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-chivo-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-lime: var(--lime);
+  --color-lime-foreground: var(--lime-foreground);
+  --color-moss: var(--moss);
+  --color-moss-foreground: var(--moss-foreground);
+  --color-easier: var(--easier);
+  --color-easier-foreground: var(--easier-foreground);
+
+  --color-health: var(--health);
+  --color-health-foreground: var(--health-foreground);
+  --color-mind: var(--mind);
+  --color-mind-foreground: var(--mind-foreground);
+  --color-focus: var(--focus);
+  --color-focus-foreground: var(--focus-foreground);
+  --color-body: var(--body);
+  --color-body-foreground: var(--body-foreground);
+}
+
+@theme {
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+
+  /* Heading sizes from the design; smaller sizes match Tailwind's defaults. */
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.875rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.125rem;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 2.375rem;
+  --text-5xl: 2.75rem;
+  --text-5xl--line-height: 3rem;
+
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground selection:bg-lime selection:text-lime-foreground;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
