@@ -12,23 +12,23 @@ import {
 } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 
+import { logKeySchema, logSchema, reflectionSchema } from "./schema";
+
 // Whose habit it is and whether the day is allowed are checked by the database.
 
-const logSchema = z.object({
-  habitId: z.uuid(),
-  day: z.iso.date(),
-  status: z.enum(["done", "easier"]),
-  note: z.string().trim().min(1).max(1000).optional(),
-});
+const INVALID_LOG = failed("That log is not valid.");
 
-/** Logs a habit for a day, or changes the log that is already there. */
+/**
+ * Logs a habit for a day, or changes the log that is already there. What is
+ * left out keeps its value, so changing the status never loses a note.
+ */
 export async function logHabit(
   input: z.input<typeof logSchema>,
 ): Promise<ActionResult> {
   await requireUser();
   const parsed = logSchema.safeParse(input);
-  if (!parsed.success) return failed("That log is not valid.");
-  const { habitId, day, status, note } = parsed.data;
+  if (!parsed.success) return INVALID_LOG;
+  const { habitId, day, status, loggedAt, effort, feeling, note } = parsed.data;
 
   const supabase = await createClient();
   const { error } = await supabase.from("habit_logs").upsert(
@@ -36,8 +36,11 @@ export async function logHabit(
       habit_id: habitId,
       log_date: day,
       status,
-      logged_at: new Date().toISOString(),
-      ...(note && { note }),
+      logged_at: loggedAt,
+      effort,
+      feeling,
+      // Empty text means "none", which the database stores as null.
+      note: note === undefined ? undefined : note || null,
     },
     { onConflict: "habit_id,log_date" },
   );
@@ -47,14 +50,12 @@ export async function logHabit(
   return succeeded;
 }
 
-const undoSchema = logSchema.pick({ habitId: true, day: true });
-
 export async function undoLog(
-  input: z.input<typeof undoSchema>,
+  input: z.input<typeof logKeySchema>,
 ): Promise<ActionResult> {
   const user = await requireUser();
-  const parsed = undoSchema.safeParse(input);
-  if (!parsed.success) return failed("That log is not valid.");
+  const parsed = logKeySchema.safeParse(input);
+  if (!parsed.success) return INVALID_LOG;
   const { habitId, day } = parsed.data;
 
   const supabase = await createClient();
@@ -65,6 +66,32 @@ export async function undoLog(
     .eq("habit_id", habitId)
     .eq("log_date", day);
   if (error) return databaseFailure("undo the log", error);
+
+  refresh();
+  return succeeded;
+}
+
+const savedReflectionSchema = logKeySchema.extend(reflectionSchema.shape);
+
+/** Saves what someone wrote about a day that is already logged. */
+export async function saveReflection(
+  input: z.input<typeof savedReflectionSchema>,
+): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = savedReflectionSchema.safeParse(input);
+  if (!parsed.success) return failed("That note is not valid.");
+  const { habitId, day, effort, feeling, note } = parsed.data;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("habit_logs")
+    .update({ effort, feeling, note: note || null })
+    .eq("user_id", user.id)
+    .eq("habit_id", habitId)
+    .eq("log_date", day)
+    .select("habit_id");
+  if (error) return databaseFailure("save the note", error);
+  if (data.length === 0) return failed("Log this day first, then add a note.");
 
   refresh();
   return succeeded;

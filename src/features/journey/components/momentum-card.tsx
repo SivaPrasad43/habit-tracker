@@ -5,6 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { countOf } from "@/lib/count-of";
 
 import { JOURNEY_LENGTH, journeyStatus } from "../lib/levels";
 import { RHYTHM_POINTS_DAYS } from "../lib/rhythm-points";
@@ -27,7 +28,7 @@ export function MomentumCard({ progress, points }: MomentumCardProps) {
           <h2>Momentum</h2>
         </CardTitle>
         <CardAction className="font-mono text-xs text-muted-foreground">
-          {activeDays} active {activeDays === 1 ? "day" : "days"}
+          {countOf(activeDays, "active day")}
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-between gap-6">

@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -16,6 +17,7 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useGoBack } from "@/hooks/use-go-back";
 import { type Day, formatDay, weekdayOf } from "@/lib/dates";
 import { runAction } from "@/lib/run-action";
 import { cn } from "@/lib/utils";
@@ -60,6 +62,9 @@ export function HabitForm({
   otherHabits,
 }: HabitFormProps) {
   const router = useRouter();
+  const goBack = useGoBack(
+    habitId ? (`/habits/${habitId}` as Route) : "/today",
+  );
   // Pages stay in the document after leaving them, so ids must differ per form.
   const id = useId();
   const {
@@ -82,6 +87,7 @@ export function HabitForm({
 
     if (habitId) {
       toast.success(`${habit.name} updated`);
+      goBack();
     } else {
       const firstDay = firstPlannedDay(habit.activeDays, today);
       toast.success(
@@ -91,8 +97,8 @@ export function HabitForm({
       );
       // The page stays in memory after leaving it, and should reopen empty.
       reset();
+      router.push("/today");
     }
-    router.push("/today");
   });
 
   return (

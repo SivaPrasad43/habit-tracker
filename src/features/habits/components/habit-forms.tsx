@@ -28,8 +28,8 @@ export async function EditHabitForm({ habitId }: { habitId: string }) {
   const [{ today }, habits] = await Promise.all([getUserClock(), getHabits()]);
   const habit = habits.find(({ id }) => id === habitId);
   if (!habit) notFound();
-  // An archived habit is restored first; the list is where that happens.
-  if (habit.isArchived) redirect("/habits");
+  // An archived habit is restored first, which its own page offers.
+  if (habit.isArchived) redirect(`/habits/${habit.id}`);
 
   return (
     <>

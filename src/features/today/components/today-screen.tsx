@@ -26,6 +26,9 @@ import {
   getHabitsForDay,
   getIsEasierDay,
 } from "@/features/logs/queries";
+import { TravelBanner } from "@/features/travel/components/travel-banner";
+import { tripOn } from "@/features/travel/lib/trips";
+import { getTripsSince } from "@/features/travel/queries";
 import { addDays, formatDay, hourIn, weekdayOf } from "@/lib/dates";
 
 import { currentWindow, greeting } from "../lib/greeting";
@@ -56,6 +59,7 @@ export async function TodayScreen() {
     isEasierDay,
     progress,
     allHabits,
+    trips,
   ] = await Promise.all([
     getDaySummaries(heatmapStart, addDays(today, STRIP_REACH)),
     getHabitsForDay(today),
@@ -63,6 +67,7 @@ export async function TodayScreen() {
     getIsEasierDay(today),
     getJourneyProgress(),
     getHabits(),
+    getTripsSince(today),
   ]);
 
   const todayIndex = summaries.findIndex(({ day }) => day === today);
@@ -72,6 +77,7 @@ export async function TodayScreen() {
     ? []
     : yesterdaysHabits.filter(({ status }) => status === null);
   const hour = hourIn(now, timezone);
+  const trip = tripOn(trips, today);
 
   return (
     <TodayProvider
@@ -93,16 +99,19 @@ export async function TodayScreen() {
         today={today}
       />
 
+      {trip && <TravelBanner trip={trip} />}
       {todaysHabits.length > 0 ? (
         <>
-          <UpNextCard currentWindow={currentWindow(hour)} />
+          {!trip && <UpNextCard currentWindow={currentWindow(hour)} />}
           <HabitGroups />
         </>
       ) : allHabits.some(({ isArchived }) => !isArchived) ? (
-        <EmptyState
-          title="Nothing planned today"
-          description="None of your habits fall on this day. Enjoy the space."
-        />
+        !trip && (
+          <EmptyState
+            title="Nothing planned today"
+            description="None of your habits fall on this day. Enjoy the space."
+          />
+        )
       ) : (
         <FirstHabit />
       )}

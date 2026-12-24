@@ -12,6 +12,8 @@ export function stripDay(summary: DaySummary, today: Day): StripDay {
   const count = `${logged}/${summary.scheduled}`;
 
   if (summary.day === today) {
+    if (summary.isTravel && logged === 0)
+      return { kind: "today", text: "Trip" };
     return { kind: "today", text: summary.scheduled > 0 ? count : "–" };
   }
   if (logged > 0) {
