@@ -134,6 +134,15 @@ select is_empty(
   $$select * from public.get_habits_for_day(tests.today())$$,
   'day list is empty for a user with no schedules'
 );
+select is_empty(
+  $$select * from public.get_habit_entries(
+      tests.today() - 10, tests.today(), 'aaaaaaaa-0000-0000-0000-000000000001')$$,
+  'entries of another user''s habit are empty'
+);
+select results_eq(
+  $$select * from public.get_habit_stats('aaaaaaaa-0000-0000-0000-000000000001')$$,
+  $$values (0, 0, 0)$$, 'habit numbers do not count another user''s logs'
+);
 select is(
   (select sum(scheduled + done + easier + quiet)::integer
    from public.get_day_summaries(tests.today() - 10, tests.today())),

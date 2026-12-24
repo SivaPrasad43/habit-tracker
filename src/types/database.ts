@@ -316,6 +316,27 @@ export type Database = {
           scheduled: number;
         }[];
       };
+      get_habit_entries: {
+        Args: { p_from: string; p_habit_id?: string; p_to: string };
+        Returns: {
+          day: string;
+          effort: number;
+          feeling: string;
+          habit_id: string;
+          is_quiet: boolean;
+          logged_at: string;
+          note: string;
+          status: Database["public"]["Enums"]["log_status"];
+        }[];
+      };
+      get_habit_stats: {
+        Args: { p_habit_id: string };
+        Returns: {
+          active_days: number;
+          best_run: number;
+          easier_days: number;
+        }[];
+      };
       get_habits_for_day: {
         Args: { p_day: string };
         Returns: {
