@@ -113,7 +113,7 @@ export type Database = {
       };
       habits: {
         Row: {
-          archived_at: string | null;
+          archived_on: string | null;
           category: Database["public"]["Enums"]["habit_category"];
           created_at: string;
           day_window: Database["public"]["Enums"]["day_window"];
@@ -129,7 +129,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          archived_at?: string | null;
+          archived_on?: string | null;
           category: Database["public"]["Enums"]["habit_category"];
           created_at?: string;
           day_window: Database["public"]["Enums"]["day_window"];
@@ -144,7 +144,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
-          archived_at?: string | null;
+          archived_on?: string | null;
           category?: Database["public"]["Enums"]["habit_category"];
           created_at?: string;
           day_window?: Database["public"]["Enums"]["day_window"];
@@ -294,6 +294,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      archive_habit: { Args: { p_habit_id: string }; Returns: undefined };
       get_category_stats: {
         Args: { p_from: string; p_to: string };
         Returns: {
@@ -333,6 +334,14 @@ export type Database = {
           target_label: string;
         }[];
       };
+      get_journey_progress: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active_days: number;
+          is_complete: boolean;
+          journey_days: number;
+        }[];
+      };
       get_weekday_pattern: {
         Args: { p_from: string; p_to: string };
         Returns: {
@@ -342,6 +351,7 @@ export type Database = {
           weekday: number;
         }[];
       };
+      restore_habit: { Args: { p_habit_id: string }; Returns: undefined };
       save_habit: {
         Args: {
           p_active_days: number;

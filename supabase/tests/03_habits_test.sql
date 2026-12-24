@@ -72,7 +72,7 @@ select throws_ok(
     values ((select id from created), tests.today() + 7, 127)$$,
   '23P01', null, 'overlapping schedules are rejected'
 );
-update public.habits set archived_at = now() where name = 'Journal';
+select public.archive_habit((select id from public.habits where name = 'Journal'));
 select throws_ok(
   $$select public.save_habit('Journal', 'mind', 'evening', 127, 'x',
       p_habit_id => (select id from public.habits where name = 'Journal'))$$,
