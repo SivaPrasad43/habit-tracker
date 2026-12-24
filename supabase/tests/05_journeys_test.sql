@@ -48,6 +48,23 @@ select results_eq(
   $$values (tests.today() - 118, tests.today())$$, 'the 60th active day completes the journey'
 );
 
+-- Progress, as each user sees it
+create function tests.progress(p_id uuid) returns text
+language plpgsql as $$
+declare
+  v_progress text;
+begin
+  perform tests.login(p_id);
+  select concat_ws(' ', active_days, journey_days, is_complete) into v_progress
+  from public.get_journey_progress();
+  perform set_config('role', 'postgres', true);
+  return v_progress;
+end;
+$$;
+select is(tests.progress('00000000-0000-0000-0000-0000000000a0'), '0 0 f', 'progress before the first log');
+select is(tests.progress('00000000-0000-0000-0000-000000000a24'), '24 24 f', 'progress on day 24');
+select is(tests.progress('00000000-0000-0000-0000-000000000a60'), '60 60 t', 'progress when the journey is complete');
+
 -- One at a time, through the API role
 select tests.login('00000000-0000-0000-0000-0000000000a6');
 insert into public.habit_logs (habit_id, log_date, status)
@@ -82,6 +99,14 @@ insert into public.habit_logs (habit_id, user_id, log_date, status)
   values ('00000000-0000-0000-0000-000000000a60', '00000000-0000-0000-0000-000000000a60', tests.today(), 'done');
 select is((select count(*) from public.journeys where user_id = '00000000-0000-0000-0000-000000000a60'), 1::bigint,
   'logging after day 60 does not start a new journey');
+
+-- History from before the journey counts as active days, but not towards the journey
+alter table public.habit_logs disable trigger habit_logs_record_progress;
+insert into public.habit_logs (habit_id, user_id, log_date, status)
+  select '00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-0000000000a7', tests.today() - 100 - n, 'done'
+  from generate_series(1, 3) n;
+alter table public.habit_logs enable trigger habit_logs_record_progress;
+select is(tests.progress('00000000-0000-0000-0000-0000000000a7'), '10 7 f', 'the journey counts only its own days');
 
 select * from finish();
 rollback;

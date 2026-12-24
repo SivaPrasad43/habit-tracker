@@ -8,17 +8,28 @@ import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
 
 type AppShellProps = {
+  /** Small line under the name. */
+  caption: React.ReactNode;
+  /** Controls on the right, before New Habit. */
+  controls: React.ReactNode;
   account: React.ReactNode;
   children: React.ReactNode;
 };
 
-export function AppShell({ account, children }: AppShellProps) {
+export function AppShell({
+  caption,
+  controls,
+  account,
+  children,
+}: AppShellProps) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1200px] flex-col gap-8 px-4 pt-6 pb-28 md:px-8">
       <header className="flex items-center justify-between gap-4">
-        <Brand caption="No streak pressure" />
+        <Brand caption={caption} />
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          {controls}
+          {/* Phones have no room for it; the account menu has the same switch. */}
+          <ThemeToggle className="max-sm:hidden" />
           <Button asChild className="max-sm:size-11 max-sm:p-0">
             <Link href="/habits/new">
               <Plus aria-hidden="true" />

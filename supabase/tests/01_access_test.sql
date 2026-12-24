@@ -118,6 +118,18 @@ select throws_ok(
       p_habit_id => 'aaaaaaaa-0000-0000-0000-000000000001')$$,
   'P0002', null, 'save_habit cannot edit another user''s habit'
 );
+select throws_ok(
+  $$select public.archive_habit('aaaaaaaa-0000-0000-0000-000000000001')$$,
+  'P0002', null, 'archive_habit cannot reach another user''s habit'
+);
+select throws_ok(
+  $$select public.restore_habit('aaaaaaaa-0000-0000-0000-000000000001')$$,
+  'P0002', null, 'restore_habit cannot reach another user''s habit'
+);
+select results_eq(
+  $$select * from public.get_journey_progress()$$,
+  $$values (0, 0, false)$$, 'journey progress does not count another user''s logs'
+);
 select is_empty(
   $$select * from public.get_habits_for_day(tests.today())$$,
   'day list is empty for a user with no schedules'

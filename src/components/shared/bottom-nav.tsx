@@ -2,21 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { isActiveTab, NAV_ITEMS } from "./nav-items";
 
+/**
+ * On a route with an id in it the path is only known at request time, so the
+ * page shell is built with no tab marked.
+ */
 export function BottomNav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<Tabs />}>
+      <CurrentTabs />
+    </Suspense>
+  );
+}
 
+function CurrentTabs() {
+  return <Tabs pathname={usePathname()} />;
+}
+
+function Tabs({ pathname }: { pathname?: string }) {
   return (
     <nav
       aria-label="Main"
       className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border bg-card p-1 shadow-lg sm:inset-x-auto sm:left-1/2 sm:flex sm:-translate-x-1/2 sm:rounded-full"
     >
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = isActiveTab(pathname, href);
+        const active = pathname !== undefined && isActiveTab(pathname, href);
 
         return (
           <Link
