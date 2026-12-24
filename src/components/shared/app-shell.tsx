@@ -7,7 +7,12 @@ import { BottomNav } from "./bottom-nav";
 import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+type AppShellProps = {
+  account: React.ReactNode;
+  children: React.ReactNode;
+};
+
+export function AppShell({ account, children }: AppShellProps) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1200px] flex-col gap-8 px-4 pt-6 pb-28 md:px-8">
       <header className="flex items-center justify-between gap-4">
@@ -20,6 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="max-sm:sr-only">New Habit</span>
             </Link>
           </Button>
+          {account}
         </div>
       </header>
       <main className="flex flex-1 flex-col gap-8">{children}</main>
