@@ -2,4 +2,3 @@ pnpm-lock.yaml
 .next
 .claude
 AGENTS.md
-src/types/database.ts
