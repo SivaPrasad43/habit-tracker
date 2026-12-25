@@ -1,27 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Chivo_Mono, Fraunces, Geologica } from "next/font/google";
 
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const geologica = Geologica({
-  variable: "--font-geologica",
-  subsets: ["latin"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  axes: ["opsz"],
-});
-
-const chivoMono = Chivo_Mono({
-  variable: "--font-chivo-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: { default: "Cadence", template: "%s | Cadence" },
@@ -40,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geologica.variable} ${fraunces.variable} ${chivoMono.variable} antialiased`}
+      className={`${fontVariables} antialiased`}
     >
       <body>
         <ThemeProvider>
