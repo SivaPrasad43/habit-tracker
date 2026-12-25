@@ -1,0 +1,11 @@
+/node_modules/
+/functions/*/node_modules/
+/.next/
+/.amplify/
+next-env.d.ts
+*.tsbuildinfo
+
+# Written by the Amplify CLI for this computer only
+.secrets/
+/amplify.local.json
+.env*

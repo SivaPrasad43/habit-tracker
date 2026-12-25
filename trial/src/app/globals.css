@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  font:
+    16px/1.6 system-ui,
+    sans-serif;
+  color: #23302a;
+  background: #faf8f3;
+}
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+section {
+  margin-top: 2rem;
+}
+button,
+input {
+  font: inherit;
+  padding: 0.5rem 0.9rem;
+}
+img {
+  border-radius: 50%;
+}
+small {
+  color: #5b6b63;
+}

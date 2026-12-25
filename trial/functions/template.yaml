@@ -1,0 +1,92 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Sends the reminders of the Cadence trial
+
+Parameters:
+  BackendUrl: { Type: String }
+  PublishableKey: { Type: String }
+  BranchArn: { Type: String }
+  VapidSubject: { Type: String }
+  VapidPublicKey: { Type: String }
+  # A SecureString in Parameter Store, put there by hand
+  VapidPrivateKeyName: { Type: String }
+
+Resources:
+  Reminders:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: reminders/
+      Handler: index.handler
+      Runtime: nodejs24.x
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 60
+      Environment:
+        Variables:
+          AMPLIFY_BACKEND_URL: !Ref BackendUrl
+          AMPLIFY_BACKEND_PUBLISHABLE_KEY: !Ref PublishableKey
+          ALARM_GROUP: !Ref Alarms
+          ALARM_ROLE_ARN: !GetAtt AlarmRole.Arn
+          VAPID_SUBJECT: !Ref VapidSubject
+          VAPID_PUBLIC_KEY: !Ref VapidPublicKey
+          VAPID_PRIVATE_KEY_NAME: !Ref VapidPrivateKeyName
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Ref BranchArn
+            - Effect: Allow
+              Action: scheduler:CreateSchedule
+              Resource: !Sub arn:${AWS::Partition}:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/${Alarms}/*
+            - Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt AlarmRole.Arn
+              Condition:
+                StringEquals:
+                  iam:PassedToService: scheduler.amazonaws.com
+        - SSMParameterReadPolicy:
+            ParameterName: !Ref VapidPrivateKeyName
+      # Open to anyone, but it only acts as the person whose token comes with the request.
+      FunctionUrlConfig:
+        AuthType: NONE
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 day)
+            Input: '{"kind":"daily"}'
+
+  Alarms:
+    Type: AWS::Scheduler::ScheduleGroup
+
+  AlarmRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: scheduler.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  # On its own, because the function needs the role and this needs the function.
+  AlarmPolicy:
+    Type: AWS::IAM::RolePolicy
+    Properties:
+      RoleName: !Ref AlarmRole
+      PolicyName: start-reminders
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource: !GetAtt Reminders.Arn
+
+Outputs:
+  FunctionUrl:
+    Value: !GetAtt RemindersUrl.FunctionUrl
+  FunctionName:
+    Value: !Ref Reminders

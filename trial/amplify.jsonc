@@ -1,0 +1,37 @@
+{
+  "name": "cadence-trial",
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm exec adapter-nextjs",
+    "output_directory": ".amplify",
+  },
+  "backend": {
+    // Only the local backend reads this block. Passwords and the ready-made sign-in page exist
+    // here so the return to "/" can be tested without Google.
+    "auth": {
+      "appName": "Cadence trial",
+      "emailAndPassword": { "enabled": true, "disableSignUp": true },
+      "trustedOrigins": ["http://localhost:3110"],
+      "platform": { "hostedUi": { "enabled": true } },
+    },
+  },
+  "env": {
+    // Nobody can sign in to a deployed trial until Google is added here.
+    "preview": {
+      "backend": {
+        "auth": {
+          "appName": "Cadence trial",
+          "emailAndPassword": { "enabled": false },
+        },
+      },
+    },
+    "production": {
+      "backend": {
+        "auth": {
+          "appName": "Cadence trial",
+          "emailAndPassword": { "enabled": false },
+        },
+      },
+    },
+  },
+}

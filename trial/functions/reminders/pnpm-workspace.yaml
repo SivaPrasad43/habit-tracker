@@ -1,0 +1,3 @@
+# Its own project, with real folders in node_modules: Lambda gets a copy of them.
+packages: []
+nodeLinker: hoisted

@@ -1,0 +1,15 @@
+{
+  "name": "cadence-trial-reminders",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "1.0.0",
+    "@aws-sdk/client-scheduler": "^3.1197.0",
+    "@aws-sdk/client-ssm": "^3.1197.0",
+    "@aws-sdk/credential-providers": "^3.1197.0",
+    "web-push": "3.6.7"
+  }
+}

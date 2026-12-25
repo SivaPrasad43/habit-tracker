@@ -1,0 +1,9 @@
+# Its own workspace, so the trial never touches the packages of the real app.
+packages:
+  - "."
+allowBuilds:
+  sharp: false
+  # Ships as a ready-made binary; its script only double-checks that.
+  esbuild: false
+# Amplify's build tool cannot package proxy.ts from pnpm's usual linked folders.
+nodeLinker: hoisted
