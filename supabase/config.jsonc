@@ -452,14 +452,22 @@
     },
   },
 
+  "functions": {
+    "send-reminders": {
+      // Called by the database, not by a user. The function checks a token of its own.
+      "verify_jwt": false,
+      "import_map": "./functions/send-reminders/deno.json",
+    },
+  },
+
   "edge_runtime": {
-    "enabled": false,
+    "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.
     // `per_worker` (default) — enables hot reload during local development.
     // `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
     "policy": "per_worker",
     // Port to attach the Chrome inspector for debugging edge functions.
-    "inspector_port": 8083,
+    "inspector_port": 58328,
     // The Deno major version to use.
     "deno_version": 2,
 

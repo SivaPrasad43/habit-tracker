@@ -78,6 +78,36 @@ export type Database = {
           },
         ];
       };
+      habit_reminders: {
+        Row: {
+          habit_id: string;
+          next_run_at: string;
+          remind_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          habit_id: string;
+          next_run_at: string;
+          remind_at: string;
+          user_id?: string;
+        };
+        Update: {
+          habit_id?: string;
+          next_run_at?: string;
+          remind_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "habit_reminders_habit_id_user_id_fkey";
+            columns: ["habit_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "habits";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
       habit_schedules: {
         Row: {
           active_days: number;
@@ -229,6 +259,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          p256dh: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          p256dh: string;
+          user_id?: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          p256dh?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       travel_periods: {
         Row: {
           created_at: string;
@@ -295,6 +358,14 @@ export type Database = {
     };
     Functions: {
       archive_habit: { Args: { p_habit_id: string }; Returns: undefined };
+      claim_due_reminders: {
+        Args: { p_token: string };
+        Returns: {
+          devices: Json;
+          habits: Json;
+          is_easier_day: boolean;
+        }[];
+      };
       get_category_stats: {
         Args: { p_from: string; p_to: string };
         Returns: {
@@ -373,6 +444,14 @@ export type Database = {
           journey_days: number;
         }[];
       };
+      get_usual_log_times: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          habit_id: string;
+          logs: number;
+          usual_minute: number;
+        }[];
+      };
       restore_habit: { Args: { p_habit_id: string }; Returns: undefined };
       save_habit: {
         Args: {
@@ -383,10 +462,15 @@ export type Database = {
           p_habit_id?: string;
           p_icon?: string;
           p_name: string;
+          p_remind_at?: string;
           p_room?: string;
           p_target_label: string;
         };
         Returns: string;
+      };
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string };
+        Returns: undefined;
       };
     };
     Enums: {
