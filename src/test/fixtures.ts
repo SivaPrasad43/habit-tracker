@@ -12,6 +12,7 @@ export function testHabit(values: Partial<Habit> = {}): Habit {
     targetLabel: "10 min",
     easierLabel: "3 min",
     activeDays: 127,
+    remindAt: "",
     isArchived: false,
     ...values,
   };

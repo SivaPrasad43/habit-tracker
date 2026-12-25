@@ -85,5 +85,7 @@ describe("proxy", () => {
     expect(matcher.test("/habits/png")).toBe(true);
     expect(matcher.test("/_next/static/chunk.js")).toBe(false);
     expect(matcher.test("/icon.svg")).toBe(false);
+    expect(matcher.test("/sw.js")).toBe(false);
+    expect(matcher.test("/manifest.webmanifest")).toBe(false);
   });
 });

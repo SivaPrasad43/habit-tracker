@@ -10,6 +10,7 @@ import {
   JourneyCaption,
   JourneyCaptionSkeleton,
 } from "@/features/journey/components/journey-caption";
+import { PushSync } from "@/features/reminders/components/push-sync";
 import {
   EasierDayControl,
   EasierDayControlSkeleton,
@@ -38,6 +39,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense>
         <ClockSync />
       </Suspense>
+      <PushSync />
     </AppShell>
   );
 }

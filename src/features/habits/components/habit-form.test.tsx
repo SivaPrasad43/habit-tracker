@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({
   unstable_rethrow: vi.fn(),
 }));
 vi.mock("../actions", () => ({ saveHabit: vi.fn() }));
+vi.mock("@/features/reminders/actions", () => ({}));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 // A Thursday.
@@ -65,7 +66,10 @@ describe("HabitForm", () => {
     );
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/today"));
-    expect(saveHabit).toHaveBeenCalledWith(template, undefined);
+    expect(saveHabit).toHaveBeenCalledWith(
+      { ...template, remindAt: "" },
+      undefined,
+    );
     expect(toast.success).toHaveBeenCalledWith(`${template.name} added`);
     expect(field("Habit name")).toHaveValue("");
   });
@@ -89,6 +93,27 @@ describe("HabitForm", () => {
       expect.objectContaining({ activeDays: 0b0001110 }),
       undefined,
     );
+  });
+
+  it("keeps the reminder when a template is picked, until it is removed", async () => {
+    const [template] = HABIT_TEMPLATES;
+    const user = setup();
+    const reminder = screen.getByLabelText("Reminder (optional)");
+    expect(screen.queryByRole("status")).toBeNull();
+
+    fireEvent.change(reminder, { target: { value: "20:30" } });
+    expect(screen.getByText("08:30 PM")).toBeVisible();
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "This browser cannot show notifications.",
+    );
+    await user.click(
+      screen.getByRole("button", { name: new RegExp(`^${template.name}`) }),
+    );
+    expect(reminder).toHaveValue("20:30");
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    expect(reminder).toHaveValue("");
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("keeps what was typed when saving fails", async () => {

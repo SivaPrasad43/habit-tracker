@@ -11,10 +11,22 @@ import {
   rhythmPercent,
 } from "@/features/logs/lib/counts";
 import { type Trip, tripOn } from "@/features/travel/lib/trips";
-import { addDays, type Day, weekdayOf } from "@/lib/dates";
+import { addDays, clockAt, type Day, minuteOf, weekdayOf } from "@/lib/dates";
 
 /** How one habit went on one weekday. 0 is Sunday. */
 export type HabitWeekday = Counts & { habitId: string; weekday: number };
+
+/** When a habit usually gets logged, in minutes since midnight. */
+export type UsualTime = { habitId: string; minute: number; logs: number };
+
+/** A reminder that comes at another time than the habit happens. */
+export type ReminderGap = {
+  kind: "reminder";
+  habit: Habit;
+  usualAt: string;
+  /** Shortly before the usual time, on a quarter of an hour. */
+  moveTo: string;
+};
 
 /** A habit that slips on one weekday. */
 export type WeekdayDip = {
@@ -37,7 +49,7 @@ export type TimingDip = {
   habit: Habit;
 };
 
-export type Suggestion = WeekdayDip | TimingDip;
+export type Suggestion = ReminderGap | WeekdayDip | TimingDip;
 
 const MOST_SUGGESTIONS = 2;
 
@@ -46,18 +58,49 @@ const FEWEST_WEEKDAYS = 4;
 const SMALLEST_WEEKDAY_GAP = 25;
 const FEWEST_IN_WINDOW = 14;
 const SMALLEST_TIMING_GAP = 10;
+const FEWEST_LOGS = 5;
+const SMALLEST_REMINDER_GAP_MINUTES = 45;
 
 /** What is worth trying, most helpful first. Empty when nothing stands out. */
 export function findSuggestions(
   allHabits: readonly Habit[],
   weekdays: readonly HabitWeekday[],
+  usualTimes: readonly UsualTime[],
 ): Suggestion[] {
   const habits = allHabits.filter(({ isArchived }) => !isArchived);
-  const timing = timingDip(habits, weekdays);
-  return [...(timing ? [timing] : []), ...weekdayDips(habits, weekdays)].slice(
-    0,
-    MOST_SUGGESTIONS,
-  );
+  return [
+    reminderGap(habits, usualTimes),
+    timingDip(habits, weekdays),
+    ...weekdayDips(habits, weekdays),
+  ]
+    .filter((suggestion) => suggestion !== null)
+    .slice(0, MOST_SUGGESTIONS);
+}
+
+/** The reminder that is furthest off. The others get their turn once it has moved. */
+function reminderGap(
+  habits: readonly Habit[],
+  usualTimes: readonly UsualTime[],
+): ReminderGap | null {
+  const [widest] = usualTimes
+    .filter(({ logs }) => logs >= FEWEST_LOGS)
+    .flatMap(({ habitId, minute }) => {
+      const habit = habits.find(({ id }) => id === habitId);
+      return habit?.remindAt
+        ? [{ habit, minute, gap: Math.abs(minute - minuteOf(habit.remindAt)) }]
+        : [];
+    })
+    .filter(({ gap }) => gap >= SMALLEST_REMINDER_GAP_MINUTES)
+    .sort((a, b) => b.gap - a.gap);
+  if (!widest) return null;
+
+  const { habit, minute } = widest;
+  return {
+    kind: "reminder",
+    habit,
+    usualAt: clockAt(minute),
+    moveTo: clockAt(minute - (minute % 15)),
+  };
 }
 
 /** At most one per habit, the widest gap first. */

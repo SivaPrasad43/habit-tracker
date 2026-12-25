@@ -39,6 +39,7 @@ export async function saveHabit(
     // Empty text means "none", which the database stores as null.
     p_easier_label: habit.data.easierLabel || undefined,
     p_room: habit.data.room || undefined,
+    p_remind_at: habit.data.remindAt || undefined,
   });
   if (error) return databaseFailure("save the habit", error);
 

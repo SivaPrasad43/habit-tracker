@@ -4,13 +4,13 @@ import { cn } from "@/lib/utils";
 
 import { CATEGORIES } from "../lib/categories";
 import { DAY_WINDOWS } from "../lib/day-windows";
-import type { HabitValues } from "../schema";
+import type { HabitTemplate } from "../templates";
 import { HabitIcon } from "./habit-icon";
 
 type TemplatePickerProps = {
-  templates: readonly HabitValues[];
+  templates: readonly HabitTemplate[];
   selectedName: string;
-  onPick: (template: HabitValues) => void;
+  onPick: (template: HabitTemplate) => void;
 };
 
 export function TemplatePicker({

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { clockSchema } from "@/features/reminders/schema";
+
 import { CATEGORY_KEYS } from "./lib/categories";
 import { DAY_WINDOW_KEYS } from "./lib/day-windows";
 import { HABIT_ICON_NAMES } from "./lib/icons";
@@ -21,6 +23,8 @@ export const habitSchema = z.object({
   dayWindow: z.enum(DAY_WINDOW_KEYS),
   room: text(40),
   activeDays: z.int().min(1, "Pick at least one day").max(EVERY_DAY),
+  /** Empty without a reminder. */
+  remindAt: clockSchema.or(z.literal("")),
 });
 
 export type HabitValues = z.infer<typeof habitSchema>;
@@ -34,4 +38,5 @@ export const NEW_HABIT: HabitValues = {
   dayWindow: "morning",
   room: "",
   activeDays: EVERY_DAY,
+  remindAt: "",
 };

@@ -1,8 +1,11 @@
 import type { HabitValues } from "./schema";
 import { EVERY_DAY } from "./lib/weekdays";
 
+/** When to be reminded is personal, so a template leaves that open. */
+export type HabitTemplate = Omit<HabitValues, "remindAt">;
+
 /** Ideas shown above the New Habit form. */
-export const HABIT_TEMPLATES: readonly HabitValues[] = [
+export const HABIT_TEMPLATES: readonly HabitTemplate[] = [
   {
     name: "Read",
     targetLabel: "15 pages",
@@ -46,7 +49,7 @@ export const HABIT_TEMPLATES: readonly HabitValues[] = [
 ];
 
 /** One-tap first habits for someone who has none yet. */
-export const STARTER_HABITS: readonly HabitValues[] = [
+export const STARTER_HABITS: readonly HabitTemplate[] = [
   {
     name: "Hydrate",
     targetLabel: "500 ml",

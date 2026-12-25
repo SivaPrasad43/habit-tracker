@@ -35,7 +35,7 @@ export function StarterHabits() {
               disabled={isPending}
               onClick={() =>
                 startTransition(async () => {
-                  await runAction(() => saveHabit(habit));
+                  await runAction(() => saveHabit({ ...habit, remindAt: "" }));
                 })
               }
               className={cn(

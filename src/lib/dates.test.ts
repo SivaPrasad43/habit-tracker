@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   addDays,
+  clockAt,
   dayIn,
+  formatClock,
   formatDay,
   formatTime,
   hourIn,
+  minuteOf,
   startOfWeeks,
   weekdayOf,
 } from "./dates";
@@ -79,6 +82,19 @@ describe("clock", () => {
     const at = new Date(moment);
     expect(hourIn(at, "Asia/Kolkata")).toBe(hour);
     expect(formatTime(at, "Asia/Kolkata")).toBe(time);
+  });
+});
+
+describe("clock times", () => {
+  it.each([
+    [0, "00:00", "12:00 AM"],
+    [545, "09:05", "09:05 AM"],
+    [720, "12:00", "12:00 PM"],
+    [1439, "23:59", "11:59 PM"],
+  ])("minute %i is %s, shown as %s", (minute, clock, shown) => {
+    expect(clockAt(minute)).toBe(clock);
+    expect(minuteOf(clock)).toBe(minute);
+    expect(formatClock(clock)).toBe(shown);
   });
 });
 
