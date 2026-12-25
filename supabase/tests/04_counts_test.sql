@@ -75,7 +75,7 @@ select results_eq(
 );
 select results_eq(
   $$select sum(done)::integer, sum(easier)::integer, sum(quiet)::integer
-    from public.get_weekday_pattern(tests.today() - 60, tests.today())$$,
+    from public.get_habit_weekdays(tests.today() - 60, tests.today())$$,
   $$select * from totals$$, 'weekday totals equal the calendar totals'
 );
 select results_eq(

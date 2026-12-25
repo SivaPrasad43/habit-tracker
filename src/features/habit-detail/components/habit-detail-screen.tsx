@@ -10,7 +10,7 @@ import {
   getIsEasierDay,
 } from "@/features/logs/queries";
 import { getTripsSince } from "@/features/travel/queries";
-import { addDays, weekdayOf } from "@/lib/dates";
+import { startOfWeeks } from "@/lib/dates";
 
 import { usualTime } from "../lib/usual-time";
 import { HabitDetailView } from "./habit-detail-view";
@@ -21,8 +21,7 @@ export async function HabitDetailScreen({ habitId }: { habitId: string }) {
   if (!z.uuid().safeParse(habitId).success) notFound();
 
   const { today, timezone } = await getUserClock();
-  const thisSunday = addDays(today, -weekdayOf(today));
-  const historyStart = addDays(thisSunday, -7 * (HISTORY_WEEKS - 1));
+  const historyStart = startOfWeeks(today, HISTORY_WEEKS);
 
   const [habits, entries, stats, isEasierDay, trips] = await Promise.all([
     getHabits(),

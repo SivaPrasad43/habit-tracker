@@ -337,6 +337,16 @@ export type Database = {
           easier_days: number;
         }[];
       };
+      get_habit_weekdays: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          done: number;
+          easier: number;
+          habit_id: string;
+          quiet: number;
+          weekday: number;
+        }[];
+      };
       get_habits_for_day: {
         Args: { p_day: string };
         Returns: {
@@ -361,15 +371,6 @@ export type Database = {
           active_days: number;
           is_complete: boolean;
           journey_days: number;
-        }[];
-      };
-      get_weekday_pattern: {
-        Args: { p_from: string; p_to: string };
-        Returns: {
-          done: number;
-          easier: number;
-          quiet: number;
-          weekday: number;
         }[];
       };
       restore_habit: { Args: { p_habit_id: string }; Returns: undefined };

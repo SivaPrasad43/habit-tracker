@@ -29,7 +29,7 @@ import {
 import { TravelBanner } from "@/features/travel/components/travel-banner";
 import { tripOn } from "@/features/travel/lib/trips";
 import { getTripsSince } from "@/features/travel/queries";
-import { addDays, formatDay, hourIn, weekdayOf } from "@/lib/dates";
+import { addDays, formatDay, hourIn, startOfWeeks } from "@/lib/dates";
 
 import { currentWindow, greeting } from "../lib/greeting";
 import { ComebackBanner } from "./comeback-banner";
@@ -49,8 +49,7 @@ export async function TodayScreen() {
     getUserClock(),
   ]);
   const yesterday = addDays(today, -1);
-  const thisSunday = addDays(today, -weekdayOf(today));
-  const heatmapStart = addDays(thisSunday, -7 * (HEATMAP_WEEKS - 1));
+  const heatmapStart = startOfWeeks(today, HEATMAP_WEEKS);
 
   const [
     summaries,

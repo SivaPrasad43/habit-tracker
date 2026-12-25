@@ -1,10 +1,9 @@
+import type { Counts } from "@/features/logs/lib/counts";
 import type { HabitEntry } from "@/features/logs/lib/entries";
 import { weekdayOf } from "@/lib/dates";
 
-export type WeekdayCounts = { done: number; easier: number; quiet: number };
-
 /** Adds up the counted days per weekday, starting on Sunday. */
-export function weeklyPattern(entries: readonly HabitEntry[]): WeekdayCounts[] {
+export function weeklyPattern(entries: readonly HabitEntry[]): Counts[] {
   const weekdays = Array.from({ length: 7 }, () => ({
     done: 0,
     easier: 0,
