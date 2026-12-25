@@ -61,16 +61,7 @@ sends them to the browsers of that person.
 - To send what is due right now, run `select private.wake_reminder_sender();` in
   Studio. The answers of the function are in `net._http_response`.
 
-A hosted project needs three more steps. Until the last one, the timer does
-nothing.
-
-1. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` with
-   `supabase secrets set`. The subject is a `mailto:` or `https:` address where
-   push services can reach you. The app needs the same public key as
-   `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
-2. Run `supabase functions deploy send-reminders`.
-3. Store the address of the function in the database:
-   `select vault.create_secret('https://<project>.supabase.co/functions/v1/send-reminders', 'reminder_sender_url');`
+Going online takes a few more steps, listed under "Put it online".
 
 ## Database
 
@@ -103,6 +94,59 @@ afterwards. A few rules hold everywhere:
 | `pnpm build`        | Production build           |
 
 CI runs all of them on every pull request, plus the database tests.
+
+## Put it online
+
+You need a hosted Supabase project and a host that runs Next.js with a Node
+server. Below, `<ref>` is the ID of the Supabase project and `<domain>` the
+address of the app.
+
+1. Create the tables. This leaves out the sample data.
+
+   ```bash
+   pnpm exec supabase link --project-ref <ref>
+   pnpm exec supabase db push
+   ```
+
+2. In Google Cloud Console, add the origin `https://<domain>` and the redirect
+   URI `https://<ref>.supabase.co/auth/v1/callback` to the OAuth client.
+3. In the Supabase dashboard, under Authentication:
+   - turn Google on with the client ID and secret, and turn Email off
+   - set the Site URL to `https://<domain>`
+   - add the redirect URL `https://<domain>/auth/callback**`
+
+   Do not use `supabase config push`. The local settings point to localhost.
+
+4. Send the reminders. First set `VAPID_SUBJECT` in `supabase/functions/.env` to
+   a `mailto:` or `https:` address where push services can reach you.
+
+   ```bash
+   pnpm exec supabase secrets set --env-file supabase/functions/.env
+   pnpm exec supabase functions deploy send-reminders
+   ```
+
+   Then run this in the SQL editor. Until you do, the timer does nothing.
+
+   ```sql
+   select vault.create_secret(
+     'https://<ref>.supabase.co/functions/v1/send-reminders',
+     'reminder_sender_url'
+   );
+   ```
+
+5. Give the host these variables. They have to be there during the build too.
+
+   | Variable                               | Value                       |
+   | -------------------------------------- | --------------------------- |
+   | `SITE_URL`                             | `https://<domain>`          |
+   | `NEXT_PUBLIC_SUPABASE_URL`             | `https://<ref>.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | from the project's API keys |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | the same as in `.env.local` |
+
+6. Deploy, sign in, and turn on Notifications to see that a reminder arrives.
+
+Security headers are set in `next.config.ts`. A new outside address, such as an
+image host, has to be added to the policy there.
 
 ## Structure
 
