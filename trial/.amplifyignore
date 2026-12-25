@@ -1,0 +1,6 @@
+# Keys and passwords of this computer, and what the app's build does not need
+.secrets/
+.env*
+amplify.local.json
+/functions/
+/check-*.mjs
