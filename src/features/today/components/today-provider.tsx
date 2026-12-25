@@ -8,8 +8,10 @@ import {
   type ReactNode,
 } from "react";
 
-import { logHabit, undoLog } from "@/features/logs/actions";
-import type { DayHabit, LogStatus } from "@/features/logs/queries";
+import { logHabit } from "@/features/logs/actions";
+import type { LogStatus } from "@/features/logs/lib/entries";
+import { removeLog } from "@/features/logs/lib/remove-log";
+import type { DayHabit } from "@/features/logs/queries";
 import type { Day } from "@/lib/dates";
 import { runAction } from "@/lib/run-action";
 
@@ -18,7 +20,7 @@ type TodayContextValue = {
   isEasierDay: boolean;
   timezone: string;
   log: (habitId: string, status: LogStatus) => void;
-  undo: (habitId: string) => void;
+  undo: (habit: DayHabit) => void;
 };
 
 const TodayContext = createContext<TodayContextValue | null>(null);
@@ -61,10 +63,11 @@ export function TodayProvider({
     });
   }
 
-  function undo(habitId: string) {
+  function undo(habit: DayHabit) {
+    const habitId = habit.id;
     startTransition(async () => {
       showChange({ habitId, status: null, loggedAt: null });
-      await runAction(() => undoLog({ habitId, day }));
+      await removeLog({ ...habit, habitId, day });
     });
   }
 

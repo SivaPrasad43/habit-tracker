@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/shared/empty-state";
@@ -85,7 +86,12 @@ function HabitRow({
         <HabitIcon name={habit.icon} className="size-4" />
       </span>
       <div className="min-w-40 flex-1">
-        <p className="font-semibold break-words">{habit.name}</p>
+        <Link
+          href={`/habits/${habit.id}` as Route}
+          className="relative rounded-sm font-semibold break-words underline-offset-4 outline-none after:absolute after:inset-x-0 after:-inset-y-2.5 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {habit.name}
+        </Link>
         <p className="text-sm text-muted-foreground">
           {DAY_WINDOWS[habit.dayWindow]} · {describeWeekdays(habit.activeDays)}{" "}
           · {habit.targetLabel}

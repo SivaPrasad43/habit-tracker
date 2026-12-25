@@ -78,6 +78,12 @@ describe("stripDay", () => {
       "2/6",
     ],
     [
+      "shows a trip today until something is logged",
+      { day: today, scheduled: 6, isTravel: true },
+      "today",
+      "Trip",
+    ],
+    [
       "shows no count today when nothing is planned",
       { day: today },
       "today",

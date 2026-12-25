@@ -54,6 +54,12 @@ export function hourIn(at: Date, timezone: string): number {
   return clockParts(at, timezone).hour;
 }
 
+/** Minutes since midnight. */
+export function minuteIn(at: Date, timezone: string): number {
+  const { hour, minute } = clockParts(at, timezone);
+  return hour * 60 + minute;
+}
+
 /**
  * For example `07:05 PM`. Put together by hand because Node and browsers
  * disagree on the space before AM and PM, which would break hydration.

@@ -1,3 +1,5 @@
+import { countOf } from "@/lib/count-of";
+
 import type { JourneyProgress } from "../queries";
 
 const LEVELS = [
@@ -13,8 +15,6 @@ const LEVELS = [
 
 export const JOURNEY_LENGTH = 60;
 
-const days = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
-
 /** Where someone stands on the 60-day journey, ready to show. */
 export function journeyStatus({
   journeyDays,
@@ -27,11 +27,11 @@ export function journeyStatus({
   const { name, lastDay } = LEVELS[index];
   const level = index + 1;
 
-  let next = `${days(lastDay + 1 - day)} to Level ${level + 1}`;
+  let next = `${countOf(lastDay + 1 - day, "day")} to Level ${level + 1}`;
   if (day === 0) next = "Log your first active day to start Level 1";
   else if (day === JOURNEY_LENGTH) next = "Journey complete";
   else if (level === LEVELS.length) {
-    next = `${days(JOURNEY_LENGTH - day)} to the finish`;
+    next = `${countOf(JOURNEY_LENGTH - day, "day")} to the finish`;
   }
 
   return { day, level, name, next };

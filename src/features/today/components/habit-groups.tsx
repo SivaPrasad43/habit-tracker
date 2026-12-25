@@ -48,9 +48,9 @@ function HabitGroup({ dayWindow }: { dayWindow: DayWindow }) {
                 habit.loggedAt && formatTime(new Date(habit.loggedAt), timezone)
               }
               isEasierDay={isEasierDay}
-              href={`/habits/${habit.id}/edit` as Route}
+              href={`/habits/${habit.id}` as Route}
               onLog={(status) => log(habit.id, status)}
-              onUndo={() => undo(habit.id)}
+              onUndo={() => undo(habit)}
             />
           </li>
         ))}

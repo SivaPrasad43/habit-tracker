@@ -7,9 +7,8 @@ import type { Category } from "@/features/habits/lib/categories";
 import type { DayWindow } from "@/features/habits/lib/day-windows";
 import type { Day } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
-import type { Enums } from "@/types/database";
 
-export type LogStatus = Enums<"log_status">;
+import type { HabitEntry, LogStatus, Reflection } from "./lib/entries";
 
 export type DaySummary = {
   day: Day;
@@ -43,7 +42,65 @@ export async function getDaySummaries(
   }));
 }
 
-export type DayHabit = {
+/** The API returns at most this many rows at once, and does not say when it stops short. */
+const PAGE_SIZE = 1000;
+
+/** Every habit and day in the range that was planned or logged, oldest first. */
+export async function getHabitEntries(
+  from: Day,
+  to: Day,
+  habitId?: string,
+): Promise<HabitEntry[]> {
+  await requireUser();
+  const supabase = await createClient();
+  const entries: HabitEntry[] = [];
+
+  while (true) {
+    const { data, error } = await supabase
+      .rpc("get_habit_entries", {
+        p_from: from,
+        p_to: to,
+        p_habit_id: habitId,
+      })
+      .range(entries.length, entries.length + PAGE_SIZE - 1);
+    if (error) throw new Error("Could not load the history", { cause: error });
+
+    for (const { habit_id, is_quiet, logged_at, ...entry } of data) {
+      entries.push({
+        ...entry,
+        habitId: habit_id,
+        isQuiet: is_quiet,
+        loggedAt: logged_at,
+      });
+    }
+    if (data.length < PAGE_SIZE) return entries;
+  }
+}
+
+export type HabitStats = {
+  activeDays: number;
+  easierDays: number;
+  /** Most logged days without a quiet one in between. */
+  bestRun: number;
+};
+
+/** All-time numbers of one habit. */
+export async function getHabitStats(habitId: string): Promise<HabitStats> {
+  await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .rpc("get_habit_stats", { p_habit_id: habitId })
+    .single();
+  if (error) throw new Error("Could not load the numbers", { cause: error });
+
+  return {
+    activeDays: data.active_days,
+    easierDays: data.easier_days,
+    bestRun: data.best_run,
+  };
+}
+
+export type DayHabit = Reflection & {
   id: string;
   name: string;
   category: Category;
@@ -77,6 +134,9 @@ export async function getHabitsForDay(day: Day): Promise<DayHabit[]> {
     easierLabel: row.easier_label,
     status: row.status,
     loggedAt: row.logged_at,
+    effort: row.effort,
+    feeling: row.feeling,
+    note: row.note,
   }));
 }
 
@@ -93,3 +153,19 @@ export const getIsEasierDay = cache(async (day: Day): Promise<boolean> => {
 
   return data !== null;
 });
+
+/** The Easier Days in a range. */
+export async function getEasierDays(from: Day, to: Day): Promise<Day[]> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("easier_days")
+    .select("day")
+    .eq("user_id", user.id)
+    .gte("day", from)
+    .lte("day", to);
+  if (error)
+    throw new Error("Could not load the easier days", { cause: error });
+
+  return data.map(({ day }) => day);
+}

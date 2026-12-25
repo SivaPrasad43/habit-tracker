@@ -48,6 +48,12 @@
   --focus-foreground: #1b2845;
   --body: #f3ecfa;
   --body-foreground: #33204a;
+
+  /* Small marks on a card. Checked for contrast and colour blindness as a set. */
+  --health-mark: #17814f;
+  --mind-mark: #c2410c;
+  --focus-mark: #3b82f6;
+  --body-mark: #7e22ce;
 }
 
 .dark {
@@ -84,6 +90,11 @@
   --focus-foreground: #dfe8ff;
   --body: #46325f;
   --body-foreground: #f1e6ff;
+
+  --health-mark: #34b27b;
+  --mind-mark: #e8593c;
+  --focus-mark: #5b93ff;
+  --body-mark: #9d4edd;
 }
 
 @theme inline {
@@ -127,6 +138,10 @@
   --color-focus-foreground: var(--focus-foreground);
   --color-body: var(--body);
   --color-body-foreground: var(--body-foreground);
+  --color-health-mark: var(--health-mark);
+  --color-mind-mark: var(--mind-mark);
+  --color-focus-mark: var(--focus-mark);
+  --color-body-mark: var(--body-mark);
 }
 
 @theme {

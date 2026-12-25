@@ -27,6 +27,9 @@ const habit: DayHabit = {
   easierLabel: "3 min",
   status: null,
   loggedAt: null,
+  effort: null,
+  feeling: null,
+  note: null,
 };
 
 function screenWith(habits: DayHabit[]) {

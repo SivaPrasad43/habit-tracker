@@ -2,16 +2,11 @@ import { type Day, formatDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 /** From nothing logged to everything logged. */
-export type HeatLevel = 0 | 1 | 2 | 3;
+const LEVELS = ["bg-accent", "bg-easier", "bg-moss", "bg-lime"];
 
-const LEVEL_CLASSES: Record<HeatLevel, string> = {
-  0: "bg-accent",
-  1: "bg-easier",
-  2: "bg-moss",
-  3: "bg-lime",
-};
+/** A position in LEVELS, or "off" for a day that asked for nothing. */
+export type HeatLevel = 0 | 1 | 2 | 3 | "off";
 
-const LEVELS = Object.values(LEVEL_CLASSES);
 const DAYS_PER_WEEK = 7;
 
 export type HeatmapDay = { day: Day; level: HeatLevel; text: string };
@@ -21,13 +16,19 @@ type HeatmapProps = {
   /** Consecutive days. The first one has to be a Sunday. */
   days: HeatmapDay[];
   today: Day;
+  showMonths?: boolean;
 };
 
 /**
  * One column per week and one row per weekday. It is a real table, so screen
  * readers can read each day, and hovering a day shows the same text.
  */
-export function Heatmap({ label, days, today }: HeatmapProps) {
+export function Heatmap({
+  label,
+  days,
+  today,
+  showMonths = false,
+}: HeatmapProps) {
   const weeks = Array.from(
     { length: Math.ceil(days.length / DAYS_PER_WEEK) },
     (_, week) => days.slice(week * DAYS_PER_WEEK, (week + 1) * DAYS_PER_WEEK),
@@ -39,6 +40,24 @@ export function Heatmap({ label, days, today }: HeatmapProps) {
       <colgroup>
         <col className="w-9" />
       </colgroup>
+      {showMonths && (
+        <thead>
+          <tr>
+            <td className="p-0" />
+            {monthsOf(weeks).map(({ firstDay, weekCount }) => (
+              <th
+                key={firstDay}
+                scope="colgroup"
+                colSpan={weekCount}
+                className="overflow-visible p-0 pb-0.5 text-left font-mono text-xs leading-none font-normal whitespace-nowrap text-muted-foreground"
+              >
+                {/* A single week is too narrow for a name. */}
+                {weekCount > 1 && formatDay(firstDay, { month: "short" })}
+              </th>
+            ))}
+          </tr>
+        </thead>
+      )}
       <tbody>
         {weeks[0].map(({ day: firstDay }, weekday) => (
           <tr key={weekday}>
@@ -60,7 +79,9 @@ export function Heatmap({ label, days, today }: HeatmapProps) {
                   <div
                     className={cn(
                       "h-3.5 rounded-xs",
-                      LEVEL_CLASSES[cell.level],
+                      cell.level === "off"
+                        ? "border bg-muted"
+                        : LEVELS[cell.level],
                       cell.day === today &&
                         "outline-2 outline-offset-1 outline-foreground",
                     )}
@@ -75,6 +96,20 @@ export function Heatmap({ label, days, today }: HeatmapProps) {
       </tbody>
     </table>
   );
+}
+
+/** Groups the weeks by the month they start in. */
+function monthsOf(weeks: HeatmapDay[][]) {
+  const months: { firstDay: Day; weekCount: number }[] = [];
+  for (const [{ day }] of weeks) {
+    const month = months[months.length - 1];
+    if (month && month.firstDay.slice(0, 7) === day.slice(0, 7)) {
+      month.weekCount += 1;
+    } else {
+      months.push({ firstDay: day, weekCount: 1 });
+    }
+  }
+  return months;
 }
 
 export function HeatmapLegend() {

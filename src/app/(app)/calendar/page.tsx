@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { EmptyState } from "@/components/shared/empty-state";
-import { PageHeader } from "@/components/shared/page-header";
+import {
+  CalendarScreen,
+  CalendarScreenSkeleton,
+} from "@/features/calendar/components/calendar-screen";
 
 export const metadata: Metadata = { title: "Calendar" };
 
-export default function CalendarPage() {
+export default function CalendarPage({ searchParams }: PageProps<"/calendar">) {
   return (
-    <>
-      <PageHeader eyebrow="Monthly rhythm" title="Calendar" />
-      <EmptyState
-        title="Nothing logged this month"
-        description="Each day fills with colour as you log habits."
-      />
-    </>
+    <Suspense fallback={<CalendarScreenSkeleton />}>
+      {searchParams.then(({ month }) => (
+        <CalendarScreen month={month} />
+      ))}
+    </Suspense>
   );
 }
