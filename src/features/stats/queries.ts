@@ -6,7 +6,7 @@ import type { Counts } from "@/features/logs/lib/counts";
 import type { Day } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
-import type { HabitWeekday } from "./lib/suggestions";
+import type { HabitWeekday, UsualTime } from "./lib/suggestions";
 
 export type CategoryCounts = Counts & { category: Category };
 
@@ -42,5 +42,23 @@ export async function getHabitWeekdays(
   return data.map(({ habit_id, ...counts }) => ({
     ...counts,
     habitId: habit_id,
+  }));
+}
+
+/** When habits with a reminder usually get logged. */
+export async function getUsualTimes(from: Day, to: Day): Promise<UsualTime[]> {
+  await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_usual_log_times", {
+    p_from: from,
+    p_to: to,
+  });
+  if (error)
+    throw new Error("Could not load the usual times", { cause: error });
+
+  return data.map(({ habit_id, usual_minute, logs }) => ({
+    habitId: habit_id,
+    minute: usual_minute,
+    logs,
   }));
 }

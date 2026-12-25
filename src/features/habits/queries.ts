@@ -18,7 +18,7 @@ export const getHabits = cache(async (): Promise<Habit[]> => {
     .from("habits")
     .select(
       `id, name, category, icon, room, day_window, target_label, easier_label,
-       archived_on, habit_schedules!inner(active_days)`,
+       archived_on, habit_schedules!inner(active_days), habit_reminders(remind_at)`,
     )
     .eq("user_id", user.id)
     // The schedule that is current. A habit always has exactly one.
@@ -37,6 +37,8 @@ export const getHabits = cache(async (): Promise<Habit[]> => {
     targetLabel: row.target_label,
     easierLabel: row.easier_label ?? "",
     activeDays: row.habit_schedules[0].active_days,
+    // At most one. The database adds seconds, which are always zero.
+    remindAt: row.habit_reminders[0]?.remind_at.slice(0, 5) ?? "",
     isArchived: row.archived_on !== null,
   }));
 });

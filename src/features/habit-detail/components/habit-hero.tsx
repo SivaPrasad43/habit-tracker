@@ -10,7 +10,7 @@ import { describeWeekdays } from "@/features/habits/lib/weekdays";
 import type { Habit } from "@/features/habits/queries";
 import type { SetStatus } from "@/features/logs/hooks/use-habit-entries";
 import type { HabitEntry } from "@/features/logs/lib/entries";
-import { formatTime } from "@/lib/dates";
+import { formatClock, formatTime } from "@/lib/dates";
 import { cn, ignoreDoubleClick } from "@/lib/utils";
 
 type HabitHeroProps = {
@@ -61,8 +61,15 @@ export function HabitHero({
             .filter(Boolean)
             .join(" · ")}
         </p>
-        {usualTime && (
-          <p className="text-sm">Usually logged around {usualTime}.</p>
+        {(usualTime || habit.remindAt) && (
+          <p className="text-sm">
+            {[
+              habit.remindAt && `Reminder at ${formatClock(habit.remindAt)}.`,
+              usualTime && `Usually logged around ${usualTime}.`,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </p>
         )}
       </div>
       {habit.isArchived ? (

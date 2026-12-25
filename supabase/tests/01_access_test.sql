@@ -17,6 +17,11 @@ insert into public.easier_days (user_id, day)
   values ('aaaaaaaa-0000-0000-0000-000000000000', tests.today());
 insert into public.travel_periods (user_id, start_date, end_date)
   values ('aaaaaaaa-0000-0000-0000-000000000000', tests.today() + 1, tests.today() + 2);
+insert into public.habit_reminders (habit_id, user_id, remind_at)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000000', '08:00');
+insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values (
+  'aaaaaaaa-0000-0000-0000-000000000000', 'https://fcm.googleapis.com/fcm/send/a', repeat('k', 87), repeat('a', 22)
+);
 
 -- Every table in the public schema, found from the catalog so new tables are covered too.
 create table tests.tables as
@@ -125,6 +130,19 @@ select throws_ok(
 select throws_ok(
   $$select public.restore_habit('aaaaaaaa-0000-0000-0000-000000000001')$$,
   'P0002', null, 'restore_habit cannot reach another user''s habit'
+);
+select throws_ok(
+  $$insert into public.habit_reminders (habit_id, remind_at)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', '08:00')$$,
+  '23505', null, 'a reminder cannot replace the one of another user''s habit'
+);
+select throws_ok(
+  $$select * from public.claim_due_reminders('x')$$, '42501', null, 'users cannot ask for due reminders'
+);
+select is_empty(
+  $$select * from private.habit_entries(
+      tests.today() - 10, tests.today(), null, 'aaaaaaaa-0000-0000-0000-000000000000')$$,
+  'asking for the entries of another user gives nothing'
 );
 select results_eq(
   $$select * from public.get_journey_progress()$$,

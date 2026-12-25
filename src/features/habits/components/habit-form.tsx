@@ -17,8 +17,9 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NotificationsHint } from "@/features/reminders/components/notifications-hint";
 import { useGoBack } from "@/hooks/use-go-back";
-import { type Day, formatDay, weekdayOf } from "@/lib/dates";
+import { type Day, formatClock, formatDay, weekdayOf } from "@/lib/dates";
 import { runAction } from "@/lib/run-action";
 import { cn } from "@/lib/utils";
 
@@ -114,7 +115,10 @@ export function HabitForm({
               templates={HABIT_TEMPLATES}
               selectedName={values.name}
               onPick={(template) =>
-                reset(template, { keepDefaultValues: true })
+                reset(
+                  { ...template, remindAt: values.remindAt },
+                  { keepDefaultValues: true },
+                )
               }
             />
           )}
@@ -254,6 +258,34 @@ export function HabitForm({
             </div>
             <FieldError errors={[errors.activeDays]} className="pt-2" />
           </FieldSet>
+
+          <Field data-invalid={Boolean(errors.remindAt)}>
+            <FieldLabel htmlFor={`${id}-reminder`}>
+              Reminder (optional)
+            </FieldLabel>
+            <div className="flex gap-2">
+              <Input
+                id={`${id}-reminder`}
+                type="time"
+                className="sm:w-40"
+                aria-invalid={Boolean(errors.remindAt)}
+                {...register("remindAt")}
+              />
+              {values.remindAt && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    setValue("remindAt", "", { shouldDirty: true })
+                  }
+                >
+                  Remove
+                </Button>
+              )}
+            </div>
+            <FieldError errors={[errors.remindAt]} />
+            {values.remindAt && <NotificationsHint />}
+          </Field>
         </CardContent>
       </Card>
 
@@ -277,6 +309,9 @@ export function HabitForm({
                 {countWeekdays(activeDays) > 3
                   ? `${countWeekdays(activeDays)} days / week`
                   : describeWeekdays(activeDays) || "No days yet"}
+              </Fact>
+              <Fact term="Reminder">
+                {values.remindAt ? formatClock(values.remindAt) : "None"}
               </Fact>
             </dl>
             {habitId && (

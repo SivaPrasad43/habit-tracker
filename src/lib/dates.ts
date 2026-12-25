@@ -65,12 +65,29 @@ export function minuteIn(at: Date, timezone: string): number {
   return hour * 60 + minute;
 }
 
+const pad = (value: number) => String(value).padStart(2, "0");
+
 /**
  * For example `07:05 PM`. Put together by hand because Node and browsers
  * disagree on the space before AM and PM, which would break hydration.
  */
 export function formatTime(at: Date, timezone: string): string {
-  const { hour, minute } = clockParts(at, timezone);
-  const pad = (value: number) => String(value).padStart(2, "0");
+  return formatClock(clockAt(minuteIn(at, timezone)));
+}
+
+/** A clock time such as `19:05`, from the minutes since midnight. */
+export function clockAt(minuteOfDay: number): string {
+  return `${pad(Math.floor(minuteOfDay / 60))}:${pad(minuteOfDay % 60)}`;
+}
+
+/** The minutes since midnight of a clock time. */
+export function minuteOf(clock: string): number {
+  const [hour, minute] = clock.split(":").map(Number);
+  return hour * 60 + minute;
+}
+
+/** Turns `19:05` into `07:05 PM`. */
+export function formatClock(clock: string): string {
+  const [hour, minute] = clock.split(":").map(Number);
   return `${pad(hour % 12 || 12)}:${pad(minute)} ${hour < 12 ? "AM" : "PM"}`;
 }

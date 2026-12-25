@@ -37,9 +37,20 @@ describe("habitSchema", () => {
     expect(problems({ ...habit, activeDays })).toEqual(["activeDays"]);
   });
 
+  it.each(["00:00", "07:15", "23:59"])("accepts %s as a reminder", (time) => {
+    expect(problems({ ...habit, remindAt: time })).toEqual([]);
+  });
+
+  it.each(["7:15", "24:00", "07:15:30", "soon"])(
+    "refuses %s as a reminder",
+    (time) => {
+      expect(problems({ ...habit, remindAt: time })).toEqual(["remindAt"]);
+    },
+  );
+
   it("accepts every template as it is", () => {
     for (const template of [...HABIT_TEMPLATES, ...STARTER_HABITS]) {
-      expect(problems(template)).toEqual([]);
+      expect(problems({ ...template, remindAt: "" })).toEqual([]);
     }
   });
 });

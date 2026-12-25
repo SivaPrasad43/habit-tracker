@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { testHabit } from "@/test/fixtures";
 
-import { findSuggestions, type HabitWeekday, nextWeekday } from "./suggestions";
+import {
+  findSuggestions,
+  type HabitWeekday,
+  nextWeekday,
+  type UsualTime,
+} from "./suggestions";
 
 const THURSDAY = 4;
 const breathwork = testHabit();
@@ -22,7 +27,7 @@ function weeks(habitId: string, logged: number[]): HabitWeekday[] {
 describe("findSuggestions", () => {
   it("finds the weekday a habit slips on", () => {
     const weekdays = weeks("breathwork", [11, 11, 11, 11, 3, 11, 11]);
-    expect(findSuggestions([breathwork], weekdays)).toEqual([
+    expect(findSuggestions([breathwork], weekdays, [])).toEqual([
       {
         kind: "weekday",
         habit: breathwork,
@@ -42,6 +47,7 @@ describe("findSuggestions", () => {
         ...weeks("breathwork", [12, 6, 12, 12, 5, 12, 12]),
         ...weeks("walk", [12, 12, 12, 12, 12, 12, 1]),
       ],
+      [],
     );
     expect(found).toMatchObject([
       { habit: { id: "walk" }, weekday: 6 },
@@ -58,6 +64,7 @@ describe("findSuggestions", () => {
         ...weeks("reading", [9, 9, 9, 9, 9, 9, 9]),
         ...weeks("journal", [6, 6, 6, 6, 6, 6, 6]),
       ],
+      [],
     );
     expect(first).toEqual({
       kind: "timing",
@@ -90,7 +97,28 @@ describe("findSuggestions", () => {
     ["a habit with a single weekday", breathwork, weeks("breathwork", [2])],
     ["no history", breathwork, []],
   ])("has nothing to say about %s", (_, habit, weekdays) => {
-    expect(findSuggestions([habit], weekdays)).toEqual([]);
+    expect(findSuggestions([habit], weekdays, [])).toEqual([]);
+  });
+
+  it("offers to move the reminder that is furthest off", () => {
+    const early = testHabit({ remindAt: "07:00" });
+    const late = testHabit({ id: "journal", remindAt: "23:00" });
+    const usual: UsualTime[] = [
+      { habitId: "breathwork", minute: 8 * 60, logs: 40 },
+      { habitId: "journal", minute: 20 * 60 + 52, logs: 5 },
+    ];
+    expect(findSuggestions([early, late], [], usual)).toEqual([
+      { kind: "reminder", habit: late, usualAt: "20:52", moveTo: "20:45" },
+    ]);
+  });
+
+  it.each([
+    ["is close enough", "07:16", 5],
+    ["rests on too few logs", "12:00", 4],
+    ["is gone", "", 40],
+  ])("leaves a reminder alone that %s", (_, remindAt, logs) => {
+    const usual = [{ habitId: "breathwork", minute: 8 * 60, logs }];
+    expect(findSuggestions([testHabit({ remindAt })], [], usual)).toEqual([]);
   });
 });
 

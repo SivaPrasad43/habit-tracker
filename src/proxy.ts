@@ -16,8 +16,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except build output and static files.
+  // Everything except build output, static files and what browsers load without a session.
   matcher: [
-    "/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|sw\\.js$|manifest\\.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe, LogOut, SunMoon } from "lucide-react";
+import { Bell, Globe, LogOut, SunMoon } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { useThemeToggle } from "@/components/shared/theme-toggle";
@@ -13,6 +13,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NotificationsDialog } from "@/features/reminders/components/notifications-dialog";
+import { releaseDevice } from "@/features/reminders/lib/push";
 
 import { signOut } from "../actions";
 import type { Profile } from "../queries";
@@ -26,8 +28,18 @@ export function AccountDropdown({
   timezone,
 }: Profile) {
   const [isTimezoneOpen, setIsTimezoneOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const toggleTheme = useThemeToggle();
+
+  const leave = () =>
+    startTransition(async () => {
+      await releaseDevice().catch((error) =>
+        // Being unable to stop reminders must not keep anyone signed in.
+        console.error("Could not stop the reminders", error),
+      );
+      await signOut();
+    });
 
   return (
     <>
@@ -70,8 +82,12 @@ export function AccountDropdown({
           </DropdownMenuItem>
           <DropdownMenuItem
             className="min-h-11 gap-2 px-2"
-            onSelect={() => startTransition(() => signOut())}
+            onSelect={() => setIsNotificationsOpen(true)}
           >
+            <Bell aria-hidden="true" />
+            Notifications
+          </DropdownMenuItem>
+          <DropdownMenuItem className="min-h-11 gap-2 px-2" onSelect={leave}>
             <LogOut aria-hidden="true" />
             Sign out
           </DropdownMenuItem>
@@ -81,6 +97,10 @@ export function AccountDropdown({
         timezone={timezone}
         open={isTimezoneOpen}
         onOpenChange={setIsTimezoneOpen}
+      />
+      <NotificationsDialog
+        open={isNotificationsOpen}
+        onOpenChange={setIsNotificationsOpen}
       />
     </>
   );

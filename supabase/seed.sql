@@ -9,6 +9,9 @@
 --
 -- Every date is relative to today, so the screens always look current.
 
+-- Where the reminder timer finds the send-reminders function, from inside the database container.
+select vault.create_secret('http://kong:8000/functions/v1/send-reminders', 'reminder_sender_url');
+
 insert into auth.users (
   instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
   created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new
@@ -84,6 +87,11 @@ begin
   where h.user_id = c_maya
     and d.ago not in (8, 16)
     and (d.ago * 3 + h.sort_order) % 8 <> 0;
+
+  insert into public.habit_reminders (habit_id, user_id, remind_at)
+  select id, c_maya, case name when 'Breathwork' then time '07:15' else time '20:30' end
+  from public.habits
+  where user_id = c_maya and name in ('Breathwork', 'Evening Journal');
 
   -- Today is under way: the first two are done, four are still open.
   insert into public.habit_logs (habit_id, user_id, log_date, status)
