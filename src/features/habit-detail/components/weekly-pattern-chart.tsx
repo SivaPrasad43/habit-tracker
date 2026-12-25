@@ -1,7 +1,6 @@
 import { WEEKDAYS } from "@/features/habits/lib/weekdays";
+import { countedIn, type Counts } from "@/features/logs/lib/counts";
 import { cn } from "@/lib/utils";
-
-import type { WeekdayCounts } from "../lib/weekly-pattern";
 
 /** From top to bottom. */
 const PARTS = [
@@ -10,16 +9,9 @@ const PARTS = [
   { key: "done", className: "bg-lime" },
 ] as const;
 
-const totalOf = ({ done, easier, quiet }: WeekdayCounts) =>
-  done + easier + quiet;
-
 /** One bar per weekday. Its height is how often the habit was planned then. */
-export function WeeklyPatternChart({
-  weekdays,
-}: {
-  weekdays: WeekdayCounts[];
-}) {
-  const highest = Math.max(...weekdays.map(totalOf));
+export function WeeklyPatternChart({ weekdays }: { weekdays: Counts[] }) {
+  const highest = Math.max(...weekdays.map(countedIn));
   if (highest === 0) {
     return (
       <p className="text-muted-foreground">
@@ -34,7 +26,7 @@ export function WeeklyPatternChart({
         const counts = weekdays[weekday];
         const { done, easier, quiet } = counts;
         const text =
-          totalOf(counts) > 0
+          countedIn(counts) > 0
             ? `${long}: ${done} done, ${easier} easier, ${quiet} quiet`
             : `${long}: not planned`;
 

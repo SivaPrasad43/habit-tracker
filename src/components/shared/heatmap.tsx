@@ -98,6 +98,28 @@ export function Heatmap({
   );
 }
 
+/** For heatmaps wider than a phone. It starts at the latest weeks. */
+export function HeatmapScroller({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      // The reversed row is what makes a narrow screen start at the end. The
+      // padding leaves room for the outline around today.
+      className="-m-2 flex flex-row-reverse overflow-x-auto p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+    >
+      <div className="min-w-130 flex-1">{children}</div>
+    </div>
+  );
+}
+
 /** Groups the weeks by the month they start in. */
 function monthsOf(weeks: HeatmapDay[][]) {
   const months: { firstDay: Day; weekCount: number }[] = [];

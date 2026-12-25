@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { EmptyState } from "@/components/shared/empty-state";
-import { PageHeader } from "@/components/shared/page-header";
+import {
+  StatsScreen,
+  StatsScreenSkeleton,
+} from "@/features/stats/components/stats-screen";
 
 export const metadata: Metadata = { title: "Stats" };
 
-export default function StatsPage() {
+export default function StatsPage({ searchParams }: PageProps<"/stats">) {
   return (
-    <>
-      <PageHeader eyebrow="Long-term rhythm" title="Stats & Insights" />
-      <EmptyState
-        title="Patterns unlock after 3 active days"
-        description="Log a few days to see your rhythm, categories and gentle suggestions."
-      />
-    </>
+    <Suspense fallback={<StatsScreenSkeleton />}>
+      {searchParams.then(({ range }) => (
+        <StatsScreen range={range} />
+      ))}
+    </Suspense>
   );
 }

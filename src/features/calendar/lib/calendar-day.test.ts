@@ -82,6 +82,12 @@ describe("dayLook", () => {
     ["is empty without plans", {}, "plain", "–"],
     ["counts from zero today", { day: today, entries: [open] }, "plain", "0/1"],
     [
+      "marks an Easier Day that was planned ahead",
+      { day: "2026-12-25", entries: [open], isEasierDay: true },
+      "easier",
+      "Easier",
+    ],
+    [
       "says nothing about the future",
       { day: "2026-12-25", entries: [open] },
       "plain",

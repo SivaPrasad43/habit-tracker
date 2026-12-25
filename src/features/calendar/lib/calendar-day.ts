@@ -97,7 +97,9 @@ export function dayLook(
     return { kind: "plain", text: "–", description: "nothing planned" };
   }
   if (day > today) {
-    return { kind: "plain", text: "", description: "planned" };
+    return isEasierDay
+      ? { kind: "easier", text: "Easier", description: "planned, Easier Day" }
+      : { kind: "plain", text: "", description: "planned" };
   }
   if (day === today) return { kind: "plain", text, description };
   return { kind: "plain", text: "Quiet", description: "quiet" };

@@ -22,6 +22,10 @@ export function stripDay(summary: DaySummary, today: Day): StripDay {
       : { kind: "logged", text: count };
   }
   if (summary.isTravel) return { kind: "travel", text: "Trip" };
+  // Planned ahead.
+  if (summary.isEasierDay && summary.day > today) {
+    return { kind: "easier", text: "Easier" };
+  }
   if (summary.quiet > 0) return { kind: "plain", text: "Quiet" };
   return { kind: "plain", text: "–" };
 }

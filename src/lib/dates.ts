@@ -30,6 +30,11 @@ export function weekdayOf(day: Day): number {
   return toUtc(day).getUTCDay();
 }
 
+/** The Sunday that begins the last few weeks. The current week is one of them. */
+export function startOfWeeks(today: Day, weeks: number): Day {
+  return addDays(today, -weekdayOf(today) - 7 * (weeks - 1));
+}
+
 export function formatDay(day: Day, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat("en-US", {
     ...options,

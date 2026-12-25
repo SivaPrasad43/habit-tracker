@@ -6,6 +6,7 @@ import {
   formatDay,
   formatTime,
   hourIn,
+  startOfWeeks,
   weekdayOf,
 } from "./dates";
 
@@ -78,5 +79,16 @@ describe("clock", () => {
     const at = new Date(moment);
     expect(hourIn(at, "Asia/Kolkata")).toBe(hour);
     expect(formatTime(at, "Asia/Kolkata")).toBe(time);
+  });
+});
+
+describe("startOfWeeks", () => {
+  it.each([
+    ["2026-12-25", 1, "2026-12-20"],
+    ["2026-12-20", 1, "2026-12-20"],
+    ["2026-12-25", 26, "2026-06-28"],
+  ])("%s and %i weeks begin on Sunday %s", (today, weeks, sunday) => {
+    expect(startOfWeeks(today, weeks)).toBe(sunday);
+    expect(weekdayOf(sunday)).toBe(0);
   });
 });

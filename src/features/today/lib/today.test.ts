@@ -69,6 +69,18 @@ describe("stripDay", () => {
       "plain",
       "Quiet",
     ],
+    [
+      "marks an Easier Day that was planned ahead",
+      { day: "2026-12-25", scheduled: 6, isEasierDay: true },
+      "easier",
+      "Easier",
+    ],
+    [
+      "calls an Easier Day without logs quiet",
+      { scheduled: 6, quiet: 6, isEasierDay: true },
+      "plain",
+      "Quiet",
+    ],
     ["marks a trip", { scheduled: 6, isTravel: true }, "travel", "Trip"],
     ["leaves an unplanned day empty", {}, "plain", "–"],
     [

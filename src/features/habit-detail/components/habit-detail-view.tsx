@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { BackButton } from "@/components/shared/back-button";
-import { Heatmap } from "@/components/shared/heatmap";
+import { Heatmap, HeatmapScroller } from "@/components/shared/heatmap";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -143,14 +143,8 @@ export function HabitDetailView({
               <StatusLegend />
             </CardAction>
           </CardHeader>
-          {/* The reversed row makes a narrow screen start at the latest weeks. */}
-          <CardContent
-            role="region"
-            aria-label="26-week history"
-            tabIndex={0}
-            className="-my-2 flex flex-row-reverse overflow-x-auto py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-          >
-            <div className="min-w-130 flex-1">
+          <CardContent>
+            <HeatmapScroller label="26-week history">
               <Heatmap
                 label={`${habit.name}, day by day`}
                 days={habitHeatmap(entries, {
@@ -161,7 +155,7 @@ export function HabitDetailView({
                 today={today}
                 showMonths
               />
-            </div>
+            </HeatmapScroller>
           </CardContent>
         </Card>
         <Card>
