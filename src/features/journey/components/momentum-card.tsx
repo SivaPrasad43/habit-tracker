@@ -8,7 +8,7 @@ import {
 import { countOf } from "@/lib/count-of";
 
 import { JOURNEY_LENGTH, journeyStatus } from "../lib/levels";
-import { RHYTHM_POINTS_DAYS } from "../lib/rhythm-points";
+import { describePoints, RHYTHM_POINTS_DAYS } from "../lib/rhythm-points";
 import type { JourneyProgress } from "../queries";
 
 type MomentumCardProps = {
@@ -34,7 +34,7 @@ export function MomentumCard({ progress, points }: MomentumCardProps) {
       <CardContent className="flex flex-1 flex-col justify-between gap-6">
         <p className="flex items-baseline gap-2">
           <span className="font-heading text-5xl font-medium tracking-tight">
-            {points ?? (activeDays === 0 ? 0 : "–")}
+            {describePoints(points, activeDays)}
           </span>
           <span className="text-muted-foreground">
             rhythm pts, last {RHYTHM_POINTS_DAYS} days

@@ -15,3 +15,8 @@ export function rhythmPoints(summaries: readonly Counts[]): number | null {
   const earned = total.done + total.easier * EASIER_WEIGHT;
   return possible === 0 ? null : Math.round((earned / possible) * 100);
 }
+
+/** Someone new starts at 0. Later on, no plans means no value. */
+export function describePoints(points: number | null, activeDays: number) {
+  return points ?? (activeDays === 0 ? 0 : "–");
+}

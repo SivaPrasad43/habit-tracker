@@ -1,7 +1,6 @@
-import { CirclePlus, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Sparkles } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { FirstStepButton } from "@/features/habits/components/first-step-button";
 import { countOf } from "@/lib/count-of";
 
 /** Before this many active days, a pattern would only be a guess. */
@@ -28,16 +27,7 @@ export function UnlockBanner({ activeDays, hasHabits }: UnlockBannerProps) {
           </p>
         </div>
       </div>
-      <Button variant="action" asChild>
-        {hasHabits ? (
-          <Link href="/today">Log Today</Link>
-        ) : (
-          <Link href="/habits/new">
-            <CirclePlus aria-hidden="true" />
-            Create First Habit
-          </Link>
-        )}
-      </Button>
+      <FirstStepButton hasHabits={hasHabits} />
     </section>
   );
 }

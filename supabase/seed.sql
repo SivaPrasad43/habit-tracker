@@ -3,6 +3,9 @@
 --
 --   maya@cadence.test   half a year of history, matching the designs
 --   new@cadence.test    nothing yet, for the empty states
+--   day6@cadence.test   6 active days, one short of the first badge
+--   day7@cadence.test   7 active days, the first badge
+--   day60@cadence.test  60 active days, a finished journey
 --
 -- Every date is relative to today, so the screens always look current.
 
@@ -16,13 +19,16 @@ select
   now(), now(), '', '', '', ''
 from (values
   ('11111111-1111-4111-8111-111111111111'::uuid, 'maya@cadence.test', 'Maya Lin'),
-  ('22222222-2222-4222-8222-222222222222'::uuid, 'new@cadence.test', 'Sam Rivera')
+  ('22222222-2222-4222-8222-222222222222'::uuid, 'new@cadence.test', 'Sam Rivera'),
+  ('33333333-3333-4333-8333-333333333306'::uuid, 'day6@cadence.test', 'Ana Reyes'),
+  ('33333333-3333-4333-8333-333333333307'::uuid, 'day7@cadence.test', 'Ivo Brandt'),
+  ('33333333-3333-4333-8333-333333333360'::uuid, 'day60@cadence.test', 'Noor Haddad')
 ) as people (id, email, full_name);
 
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 select id, id, jsonb_build_object('sub', id, 'email', email), 'email', now(), now(), now()
 from auth.users
-where email in ('maya@cadence.test', 'new@cadence.test');
+where email like '%@cadence.test';
 
 do $$
 declare
@@ -83,5 +89,32 @@ begin
   insert into public.habit_logs (habit_id, user_id, log_date, status)
   select id, c_maya, v_today, 'done' from public.habits
   where user_id = c_maya and sort_order <= 2;
+end;
+$$;
+
+-- People at turning points of the journey: one habit, and a quiet day after every four active ones.
+do $$
+declare
+  v_person record;
+  v_habit_id uuid;
+begin
+  for v_person in
+    select p.id, private.user_today(p.id) as today, t.active_days
+    from (values ('day6', 6), ('day7', 7), ('day60', 60)) as t (name, active_days)
+    join auth.users u on u.email = t.name || '@cadence.test'
+    join public.profiles p on p.id = u.id
+  loop
+    insert into public.habits (user_id, name, category, icon, day_window, target_label, easier_label)
+    values (v_person.id, 'Evening Walk', 'body', 'footprints', 'evening', '20 min', '5 min')
+    returning id into v_habit_id;
+
+    insert into public.habit_schedules (habit_id, user_id, effective_from, active_days)
+    values (v_habit_id, v_person.id, v_person.today - v_person.active_days * 5 / 4, 127);
+
+    insert into public.habit_logs (habit_id, user_id, log_date, status, logged_at)
+    select v_habit_id, v_person.id, day, 'done', day + time '18:30'
+    from generate_series(0, v_person.active_days - 1) as n
+    cross join lateral (select v_person.today - n - n / 4 as day) as d;
+  end loop;
 end;
 $$;

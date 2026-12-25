@@ -30,8 +30,9 @@ pnpm dev:login
 ```
 
 It prints a link that signs you in as Maya, a sample user with half a year of
-history. `pnpm dev:login new` gives you a user with no habits. This works only
-with the local database.
+history. `pnpm dev:login new` gives you a user with no habits, and `day6`, `day7`
+or `day60` one with that many active days. This works only with the local
+database.
 
 ### Sign in with Google
 

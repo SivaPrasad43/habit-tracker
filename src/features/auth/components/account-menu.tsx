@@ -4,11 +4,7 @@ import { getProfile } from "../queries";
 import { AccountDropdown } from "./account-dropdown";
 
 export async function AccountMenu() {
-  const { displayName, email, avatarUrl } = await getProfile();
-
-  return (
-    <AccountDropdown name={displayName} email={email} avatarUrl={avatarUrl} />
-  );
+  return <AccountDropdown {...await getProfile()} />;
 }
 
 export function AccountMenuSkeleton() {

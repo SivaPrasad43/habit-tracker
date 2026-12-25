@@ -2,6 +2,7 @@
 //
 //   pnpm dev:login        Maya, with half a year of history
 //   pnpm dev:login new    a new user with no habits
+//   pnpm dev:login day6   6 active days; day7 and day60 work the same way
 //
 // It serves one page that sets the session cookies for http://localhost:3100 and then stops.
 // Browsers share cookies between ports of the same host, which is why this works. It reads the
@@ -14,7 +15,7 @@ import { createServerClient, serializeCookieHeader } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 
 const APP_URL = "http://localhost:3100";
-const PEOPLE = ["maya", "new"];
+const PEOPLE = ["maya", "new", "day6", "day7", "day60"];
 
 const person = process.argv[2] ?? "maya";
 if (!PEOPLE.includes(person)) {

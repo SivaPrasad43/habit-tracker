@@ -65,11 +65,12 @@
   --popover-foreground: #e6e2d9;
   --primary: #cac6c1;
   --primary-foreground: #1c1b18;
-  --secondary: #20201a;
+  /* Stitch gives cards and what lies on them the same dark; these set them apart. */
+  --secondary: #2a2922;
   --secondary-foreground: #e6e2d9;
-  --muted: #1c1c16;
+  --muted: #24231d;
   --muted-foreground: #cac6bd;
-  --accent: #2b2a24;
+  --accent: #33322b;
   --accent-foreground: #e6e2d9;
   --destructive: #ffb5a1;
   --border: #494740;

@@ -5,6 +5,12 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import {
+  type ActionResult,
+  databaseFailure,
+  failed,
+  succeeded,
+} from "@/lib/action-result";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -56,4 +62,26 @@ export async function saveInitialTimezone(timezone: string) {
     return;
   }
   refresh();
+}
+
+/** Postgres code for a failed check, here for a name the database does not know. */
+const UNKNOWN_TIMEZONE = "23514";
+
+export async function updateTimezone(timezone: string): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = timezoneSchema.safeParse(timezone);
+  if (!parsed.success) return failed("Pick a timezone from the list.");
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ timezone: parsed.data })
+    .eq("id", user.id);
+  if (error?.code === UNKNOWN_TIMEZONE) {
+    return failed("Cadence does not know that timezone. Pick one close by.");
+  }
+  if (error) return databaseFailure("save the timezone", error);
+
+  refresh();
+  return succeeded;
 }
