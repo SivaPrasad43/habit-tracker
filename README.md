@@ -5,44 +5,88 @@ smaller Easier version, and quiet days never reset your progress.
 
 Built with Next.js (App Router), Supabase, Tailwind CSS and shadcn/ui.
 
-## Run it
+## Put it online
 
-You need Node 22 or newer, pnpm and Docker.
+Cadence runs on Vercel, with a hosted Supabase project behind it. You need Node 22
+or newer and pnpm. Below, `<ref>` is the ID of the Supabase project and `<domain>`
+the address of the app.
 
-```bash
-pnpm install
-cp .env.example .env.local
-pnpm reminders:keys
-pnpm db:start
-```
+Create the Supabase project in Mumbai (`ap-south-1`). `vercel.json` runs the
+pages there too (`bom1`), because each one asks the database several times. If you
+pick another region, change both.
 
-`pnpm db:start` prints a "Publishable" key. Paste it into `.env.local`, then:
+1. Install, and create the keys for notifications.
+
+   ```bash
+   pnpm install
+   cp .env.example .env.local
+   cp supabase/.env.example supabase/.env
+   pnpm reminders:keys
+   ```
+
+2. Create the tables.
+
+   ```bash
+   pnpm exec supabase login
+   pnpm exec supabase link --project-ref <ref>
+   pnpm db:push
+   ```
+
+3. Turn on Google sign-in. In Google Cloud Console, create an OAuth client of type
+   "Web application" with the origin `https://<domain>` and the redirect URI
+   `https://<ref>.supabase.co/auth/v1/callback`. Fill in `supabase/.env`, then:
+
+   ```bash
+   pnpm exec supabase config push
+   ```
+
+   It shows what will change and asks first. The Google keys belong to Supabase,
+   which does the signing in. Vercel does not need them.
+
+4. Send the reminders. First set `VAPID_SUBJECT` in `supabase/functions/.env` to
+   a `mailto:` or `https:` address where push services can reach you, such as
+   `https://<domain>`.
+
+   ```bash
+   pnpm exec supabase secrets set --env-file supabase/functions/.env
+   pnpm exec supabase functions deploy send-reminders
+   ```
+
+   Then run this in the SQL editor. Until you do, the timer does nothing.
+
+   ```sql
+   select vault.create_secret(
+     'https://<ref>.supabase.co/functions/v1/send-reminders',
+     'reminder_sender_url'
+   );
+   ```
+
+5. Give the Vercel project these variables. They have to be there before the
+   build, so deploy again after changing one.
+
+   | Variable                               | Value                       |
+   | -------------------------------------- | --------------------------- |
+   | `SITE_URL`                             | `https://<domain>`          |
+   | `NEXT_PUBLIC_SUPABASE_URL`             | `https://<ref>.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | from the project's API keys |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | the same as in `.env.local` |
+
+6. Deploy, sign in, and turn on Notifications to see that a reminder arrives.
+
+Security headers are set in `next.config.ts`. A new outside address, such as an
+image host, has to be added to the policy there.
+
+## Run it on your computer
+
+Fill in `.env.local` with the values above, but with `http://localhost:3100` as
+`SITE_URL`. Add `http://localhost:3100/auth/callback**` to the redirect URLs in
+the Supabase dashboard, then:
 
 ```bash
 pnpm dev
 ```
 
-Open http://localhost:3100.
-
-### Sign in without Google
-
-```bash
-pnpm dev:login
-```
-
-It prints a link that signs you in as Maya, a sample user with half a year of
-history. `pnpm dev:login new` gives you a user with no habits, and `day6`, `day7`
-or `day60` one with that many active days. This works only with the local
-database.
-
-### Sign in with Google
-
-1. In Google Cloud Console, create an OAuth client of type "Web application".
-   - JavaScript origin: `http://localhost:3100`
-   - Redirect URI: `http://127.0.0.1:58321/auth/v1/callback`
-2. Copy `supabase/.env.example` to `supabase/.env` and fill in the client ID and
-   secret. Git ignores this file.
-3. Restart the database: `pnpm db:stop`, then `pnpm db:start`.
+This uses the hosted database, so what you change is real.
 
 ## Reminders
 
@@ -59,26 +103,15 @@ sends them to the browsers of that person.
 - iPhones and iPads only show them once Cadence is on the Home Screen, which
   needs an HTTPS address.
 - To send what is due right now, run `select private.wake_reminder_sender();` in
-  Studio. The answers of the function are in `net._http_response`.
-
-Going online takes a few more steps, listed under "Put it online".
+  the SQL editor. The answers of the function are in `net._http_response`.
 
 ## Database
 
-| Command         | What it does                                          |
-| --------------- | ----------------------------------------------------- |
-| `pnpm db:start` | Start local Supabase (Studio: http://localhost:58323) |
-| `pnpm db:stop`  | Stop it and keep the data                             |
-| `pnpm db:reset` | Rebuild from the migrations and load sample data      |
-| `pnpm db:test`  | Run the database tests                                |
-| `pnpm db:types` | Regenerate `src/types/database.ts`                    |
-
-Schema changes are new files in `supabase/migrations`; run `pnpm db:types`
-afterwards. A few rules hold everywhere:
+Schema changes are new files in `supabase/migrations`. `pnpm db:push` applies them
+to the linked project, and `pnpm db:types` then updates `src/types/database.ts`. A
+few rules hold everywhere:
 
 - Every table has row level security, and nothing is open to visitors.
-  `supabase/tests/01_access_test.sql` checks each table automatically and fails
-  for a new one until it has a sample row there.
 - All counts come from `private.habit_entries`, so screens cannot disagree.
 - Schedules are versioned. Changing one never changes past days.
 - Days are plain dates in the user's own timezone.
@@ -89,64 +122,10 @@ afterwards. A few rules hold everywhere:
 | ------------------- | -------------------------- |
 | `pnpm lint`         | ESLint, no warnings        |
 | `pnpm typecheck`    | Route types and TypeScript |
-| `pnpm test`         | Unit and component tests   |
 | `pnpm format:check` | Prettier                   |
 | `pnpm build`        | Production build           |
 
-CI runs all of them on every pull request, plus the database tests.
-
-## Put it online
-
-You need a hosted Supabase project and a host that runs Next.js with a Node
-server. Below, `<ref>` is the ID of the Supabase project and `<domain>` the
-address of the app.
-
-1. Create the tables. This leaves out the sample data.
-
-   ```bash
-   pnpm exec supabase link --project-ref <ref>
-   pnpm exec supabase db push
-   ```
-
-2. In Google Cloud Console, add the origin `https://<domain>` and the redirect
-   URI `https://<ref>.supabase.co/auth/v1/callback` to the OAuth client.
-3. In the Supabase dashboard, under Authentication:
-   - turn Google on with the client ID and secret, and turn Email off
-   - set the Site URL to `https://<domain>`
-   - add the redirect URL `https://<domain>/auth/callback**`
-
-   Do not use `supabase config push`. The local settings point to localhost.
-
-4. Send the reminders. First set `VAPID_SUBJECT` in `supabase/functions/.env` to
-   a `mailto:` or `https:` address where push services can reach you.
-
-   ```bash
-   pnpm exec supabase secrets set --env-file supabase/functions/.env
-   pnpm exec supabase functions deploy send-reminders
-   ```
-
-   Then run this in the SQL editor. Until you do, the timer does nothing.
-
-   ```sql
-   select vault.create_secret(
-     'https://<ref>.supabase.co/functions/v1/send-reminders',
-     'reminder_sender_url'
-   );
-   ```
-
-5. Give the host these variables. They have to be there during the build too.
-
-   | Variable                               | Value                       |
-   | -------------------------------------- | --------------------------- |
-   | `SITE_URL`                             | `https://<domain>`          |
-   | `NEXT_PUBLIC_SUPABASE_URL`             | `https://<ref>.supabase.co` |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | from the project's API keys |
-   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | the same as in `.env.local` |
-
-6. Deploy, sign in, and turn on Notifications to see that a reminder arrives.
-
-Security headers are set in `next.config.ts`. A new outside address, such as an
-image host, has to be added to the policy there.
+CI runs all of them on every pull request.
 
 ## Structure
 
@@ -157,7 +136,7 @@ image host, has to be added to the policy there.
 - `src/lib` - helpers with no feature knowledge.
 - `src/proxy.ts` - refreshes sessions and sends visitors to the login page.
 - `public/sw.js` - the service worker that shows reminders.
-- `supabase` - migrations, Edge Functions, database tests and sample data.
+- `supabase` - migrations, Edge Functions and settings of the hosted project.
 
 Colours, type and radii are tokens in `src/app/globals.css`. Use the token
 names (`bg-lime`, `text-muted-foreground`), not hex values.
