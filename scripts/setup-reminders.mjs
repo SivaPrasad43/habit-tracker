@@ -38,6 +38,7 @@ function createKeys() {
   };
 }
 
+const appEnv = read(APP_ENV);
 let functionsEnv = read(FUNCTIONS_ENV);
 if (valueOf(functionsEnv, "VAPID_PRIVATE_KEY")) {
   console.log(`Kept the keys in ${FUNCTIONS_ENV}`);
@@ -45,23 +46,19 @@ if (valueOf(functionsEnv, "VAPID_PRIVATE_KEY")) {
   const { publicKey, secretKey } = createKeys();
   functionsEnv = withValue(functionsEnv, "VAPID_PUBLIC_KEY", publicKey);
   functionsEnv = withValue(functionsEnv, "VAPID_PRIVATE_KEY", secretKey);
-  // Where a push service can reach the operator. Use a real address on a hosted project.
-  functionsEnv = withValue(
-    functionsEnv,
-    "VAPID_SUBJECT",
-    "mailto:cadence@example.com",
-  );
   writeFileSync(FUNCTIONS_ENV, functionsEnv, { mode: 0o600 });
   console.log(`Wrote new keys to ${FUNCTIONS_ENV}`);
 }
 
-const appEnv = read(APP_ENV);
 const publicKey = valueOf(functionsEnv, "VAPID_PUBLIC_KEY");
 writeFileSync(
   APP_ENV,
   withValue(appEnv, "NEXT_PUBLIC_VAPID_PUBLIC_KEY", publicKey),
 );
 console.log(`Wrote the public key to ${APP_ENV}`);
-console.log(
-  "Restart Supabase (pnpm db:stop && pnpm db:start) and the app to use them.",
-);
+if (!valueOf(functionsEnv, "VAPID_SUBJECT")) {
+  console.log(
+    `Add VAPID_SUBJECT to ${FUNCTIONS_ENV}: a mailto: or https: address ` +
+      "where push services can reach you, such as the address of the app.",
+  );
+}

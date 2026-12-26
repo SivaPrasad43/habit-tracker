@@ -13,15 +13,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "dev:login": "node scripts/dev-login.mjs",
     "reminders:keys": "node scripts/setup-reminders.mjs",
-    "db:start": "supabase start",
-    "db:stop": "supabase stop",
-    "db:reset": "supabase db reset",
-    "db:test": "supabase test db",
-    "db:types": "supabase gen types --schema public | prettier --parser typescript > src/types/database.ts"
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types --remote --schema public | prettier --parser typescript > src/types/database.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.26",
@@ -44,23 +38,17 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "3.6.4",
-    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "supabase": "3.8.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "vitest": "^5.1.2"
+    "typescript": "^5"
   },
   "packageManager": "pnpm@12.28.0"
 }
