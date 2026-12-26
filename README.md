@@ -11,9 +11,9 @@ Cadence runs on Vercel, with a hosted Supabase project behind it. You need Node 
 or newer and pnpm. Below, `<ref>` is the ID of the Supabase project and `<domain>`
 the address of the app.
 
-Create the Supabase project in Mumbai (`ap-south-1`). `vercel.json` runs the
-pages there too (`bom1`), because each one asks the database several times. If you
-pick another region, change both.
+The Supabase project is in Ireland (`eu-west-1`). `vercel.json` runs the pages in
+Dublin (`dub1`), because each one asks the database several times. If the database
+moves to another region, change that too.
 
 1. Install, and create the keys for notifications.
 
