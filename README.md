@@ -97,15 +97,18 @@ CI runs all of them on every pull request, plus the database tests.
 
 ## Put it online
 
-You need a hosted Supabase project and a host that runs Next.js with a Node
-server. Below, `<ref>` is the ID of the Supabase project and `<domain>` the
-address of the app.
+Cadence runs on Vercel, with a hosted Supabase project behind it. Below, `<ref>`
+is the ID of the Supabase project and `<domain>` the address of the app.
+
+Create the Supabase project in Mumbai (`ap-south-1`). `vercel.json` runs the
+pages there too (`bom1`), because each one asks the database several times. If you
+pick another region, change both.
 
 1. Create the tables. This leaves out the sample data.
 
    ```bash
    pnpm exec supabase link --project-ref <ref>
-   pnpm exec supabase db push
+   pnpm exec supabase db push --remote
    ```
 
 2. In Google Cloud Console, add the origin `https://<domain>` and the redirect
@@ -118,7 +121,8 @@ address of the app.
    Do not use `supabase config push`. The local settings point to localhost.
 
 4. Send the reminders. First set `VAPID_SUBJECT` in `supabase/functions/.env` to
-   a `mailto:` or `https:` address where push services can reach you.
+   a `mailto:` or `https:` address where push services can reach you, such as
+   `https://<domain>`.
 
    ```bash
    pnpm exec supabase secrets set --env-file supabase/functions/.env
@@ -134,7 +138,8 @@ address of the app.
    );
    ```
 
-5. Give the host these variables. They have to be there during the build too.
+5. Create a Vercel project and give it these variables, for Production. They have
+   to be there before the first build.
 
    | Variable                               | Value                       |
    | -------------------------------------- | --------------------------- |
@@ -142,6 +147,9 @@ address of the app.
    | `NEXT_PUBLIC_SUPABASE_URL`             | `https://<ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | from the project's API keys |
    | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | the same as in `.env.local` |
+   | `ENABLE_EXPERIMENTAL_COREPACK`         | `1`                         |
+
+   The last one makes Vercel use the pnpm version named in `package.json`.
 
 6. Deploy, sign in, and turn on Notifications to see that a reminder arrives.
 
